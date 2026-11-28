@@ -1,0 +1,59 @@
+[project]
+name = "cx-agent-platform"
+version = "0.1.0"
+description = "Multi-agent customer support for a fictional fintech: MCP tools, RAG, human approval and LLM-as-a-judge evaluation"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.13"
+dependencies = [
+    "aiosqlite>=0.22.1",
+    "fastapi>=0.163.0",
+    "pydantic>=2.14.3",
+    "sqlalchemy[asyncio]>=2.1.8",
+    "uvicorn>=0.54.0",
+]
+
+[project.scripts]
+cx-backend = "cx.backend.__main__:main"
+
+[build-system]
+requires = ["uv_build>=0.11,<0.12"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "cx"
+
+[tool.uv]
+# Supply chain: only resolve releases that have been public for two weeks,
+# so a freshly published (possibly compromised) version is never picked up.
+# Move this date forward deliberately when updating dependencies.
+exclude-newer = "2026-11-15T00:00:00Z"
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "ASYNC", "S", "RUF", "SIM", "PT"]
+ignore = ["S101"] # assert is fine in tests
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query", "fastapi.Header"]
+
+[tool.mypy]
+strict = true
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28.1",
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.5",
+]

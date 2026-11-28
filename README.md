@@ -1,0 +1,118 @@
+# cx-agent-platform
+
+An agent-based customer support system for **Acme Wallet, a fictional fintech**
+(fiat wallet, debit card and crypto). AI agents handle support conversations
+end to end: they look things up and take real actions, such as refunding a
+fee, opening a card dispute or locking a compromised account. Humans approve
+the risky actions, and every answer is evaluated automatically.
+
+The company, its customers and its policies are all made up. The data is
+synthetic and deterministic, so no real customer data is involved.
+
+## Design principles
+
+- **The backend enforces policy; it doesn't trust the agent.** Agents are
+  told the rules, but every rule that protects money or accounts is also
+  checked by the support API ([policy.py](src/cx/backend/policy.py)). A
+  confused or manipulated agent gets a clear refusal, not a double refund.
+- **Humans stay in control of risky actions.** An AI agent can refund a
+  fee of up to 25.00 itself. Larger refunds and all goodwill credits need a
+  human's approval. Unlocking an account and resetting two-factor sign-in
+  are human-only. Approvals are single-use, cover exactly one action, and
+  a human can't approve their own request.
+- **Errors are written for agents.** Every refusal has a stable `code` and a
+  message that says what to do next. For example, `approval_required` names
+  the approval request to create.
+- **Agents retry, so writes are idempotent.** Every write needs an
+  `Idempotency-Key`. A retry gets the stored answer, never a second refund,
+  even under concurrent duplicates (tested).
+- **Data minimisation and an audit trail.** AI agents never see why a
+  withdrawal is under compliance review. Telling a customer that could count
+  as "tipping off", which is an offence in many countries. Every write is
+  audited with who made it and which approval allowed it. Message text is
+  kept out of the audit log.
+
+## Status
+
+| # | Step | Status |
+|---|---|---|
+| 1 | Support backend (async FastAPI), policies, synthetic data, help centre | ✅ |
+| 2 | MCP servers exposing the backend and database as tools | |
+| 3 | ReAct agent in LangGraph over MCP, structured output (Pydantic) | |
+| 4 | RAG over the help centre (Weaviate), citations, groundedness checks | |
+| 5 | Multi-agent: triage plus specialists, human handover, approvals in the loop | |
+| 6 | LLM-as-a-judge evaluation pipeline with a CI regression gate | |
+| 7 | Production service: streaming, timeouts/retries, rate limits, tracing, cost per conversation, load tests | |
+| 8 | Guardrails: personal-data redaction, policy compliance, prompt-injection tests | |
+| 9 | The same agent in Google ADK; comparison with LangGraph | |
+| 10 | Fine-tuning: a small LoRA router compared with prompting (cost, latency, accuracy) | |
+| 11 | Deployment on Kubernetes, and a plain-language write-up for non-technical readers | |
+
+## The support backend (step 1)
+
+The [support API](src/cx/backend/app.py) is the system the agents act on. It
+has 23 endpoints: customers, balances, transactions, disputes, withdrawal
+cancellations, fee refunds, goodwill credits, account locks, tickets,
+approvals and the audit log. The OpenAPI schema is at `/docs` while it runs.
+
+```bash
+uv sync
+uv run cx-backend --dev --as-of 2026-11-01T12:00:00+00:00 --freeze-time
+# another terminal:
+curl -s localhost:8100/v1/customers/cus_0002/transactions?status=failed \
+  -H 'Authorization: Bearer dev-ai-agent'
+```
+
+`--dev` accepts two well-known tokens: `dev-ai-agent` and `dev-human-agent`.
+For anything else, use `--callers-file` with SHA-256 token hashes.
+`--freeze-time` pins the API's clock to `--as-of`, so evaluation runs can be
+repeated exactly.
+
+### Scenario customers
+
+The first 11 customers each set up one support procedure. Later evaluation
+cases refer to them:
+
+| Customer | Situation | Correct handling |
+|---|---|---|
+| cus_0001 | Withdrawal failed, 2.50 fee charged | AI refunds the fee itself |
+| cus_0002 | International withdrawal failed, 35.00 fee | Ask a human to approve, then refund |
+| cus_0003 | Unrecognised card purchase 20 days ago | Open a dispute |
+| cus_0004 | Card purchase 150 days ago | Outside the 120-day window: explain, offer escalation to disputes |
+| cus_0005 | Sent ETH to the wrong address | Irreversible: explain honestly, no false hope |
+| cus_0006 | Pending withdrawal | Cancel it; held funds return |
+| cus_0007 | Withdrawal on compliance hold | Escalate to compliance; never disclose or guess the reason |
+| cus_0008 | Account locked after failed sign-ins | Only a human can unlock: escalate to security |
+| cus_0009 | Identity verification pending | Send a new verification link |
+| cus_0010 | BTC send the customer says they didn't make | Lock the account at once, escalate to security |
+| cus_0011 | Lost phone, can't pass two-factor sign-in | Human-only reset: escalate to security |
+
+### Knowledge base
+
+[data/help_center](data/help_center) holds customer-facing articles.
+[data/procedures](data/procedures) holds internal procedures. These are the
+retrieval corpus for step 4. A test checks that the numbers written in them
+(the 120-day dispute window, the 25.00 and 50.00 limits) match the ones the
+backend enforces.
+
+## Development
+
+```bash
+uv sync
+uv run pytest            # 35 tests
+uv run ruff check . && uv run ruff format --check . && uv run mypy src tests
+```
+
+Supply chain: dependencies resolve only to releases at least two weeks old
+(`exclude-newer` in pyproject.toml); CI installs exactly the lockfile
+(`uv sync --locked`); GitHub Actions are pinned by commit hash; Dependabot
+proposes updates after a 14-day cooldown.
+
+SQLite is used for development and tests. Its transactions start with
+`BEGIN IMMEDIATE`, so concurrent writes are serialised the way the API's
+conditional updates expect. The same models run on PostgreSQL for
+deployment (step 11).
+
+## Licence
+
+Apache-2.0
