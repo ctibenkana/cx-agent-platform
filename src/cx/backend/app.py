@@ -10,7 +10,7 @@ agents act on. Reads are open to every authenticated caller; every write
 import hashlib
 import json
 import secrets
-from collections.abc import AsyncIterator, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal, InvalidOperation
 from typing import Annotated, Any, cast
@@ -886,7 +886,10 @@ def create_app(
     sessionmaker: async_sessionmaker[AsyncSession],
     callers: Callers,
     clock: Clock = lambda: datetime.now(UTC),
+    reset: Callable[[], Awaitable[None]] | None = None,
 ) -> FastAPI:
+    """`reset` (development only): re-seed the database, so each evaluation
+    repeat starts from the same state. Offered to human callers only."""
     app = FastAPI(
         title="Acme Wallet support API",
         description="Internal support API of a fictional fintech, used by AI and human "
@@ -911,6 +914,13 @@ def create_app(
     @app.get("/healthz", include_in_schema=False)
     async def healthz() -> dict[str, str]:
         return {"status": "ok"}
+
+    if reset is not None:
+
+        @app.post("/v1/dev/reset", include_in_schema=False)
+        async def dev_reset(_: Human) -> dict[str, str]:
+            await reset()
+            return {"status": "reseeded"}
 
     app.include_router(router)
     return app

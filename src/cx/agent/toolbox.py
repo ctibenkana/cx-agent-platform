@@ -51,6 +51,9 @@ class ToolEvent:
     write: bool
     ms: int
     error: str | None = None
+    # What the tool returned (truncated), so an evaluation can check the reply
+    # against the evidence the agent actually had.
+    result: str | None = None
 
 
 @dataclass
@@ -118,7 +121,7 @@ class Toolbox:
 
         def done(text: str, ok: bool, error: str | None = None) -> tuple[str, ToolEvent]:
             ms = int((time.monotonic() - start) * 1000)
-            return text, ToolEvent(name, args, ok, write, ms, error)
+            return text, ToolEvent(name, args, ok, write, ms, error, text[:2000])
 
         if name not in self._tools:
             return done(

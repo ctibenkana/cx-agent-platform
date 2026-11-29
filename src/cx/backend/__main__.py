@@ -16,7 +16,7 @@ from sqlalchemy import func, select
 
 from cx.backend.app import create_app
 from cx.backend.auth import DEV_TOKENS, Callers
-from cx.backend.db import Customer, create_schema, make_engine, make_sessionmaker
+from cx.backend.db import Base, Customer, create_schema, make_engine, make_sessionmaker
 from cx.backend.seed import seed
 
 log = logging.getLogger("cx.backend")
@@ -73,8 +73,15 @@ def main(argv: list[str] | None = None) -> None:
             await seed(sessionmaker, as_of, args.seed)
             log.info("seeded synthetic data (seed %d, as of %s)", args.seed, as_of.isoformat())
 
+    async def reset() -> None:
+        async with engine.begin() as conn:
+            await conn.run_sync(Base.metadata.drop_all)
+        await create_schema(engine)
+        await seed(sessionmaker, as_of, args.seed)
+        log.info("re-seeded synthetic data (dev reset)")
+
     clock = (lambda: as_of) if args.freeze_time else (lambda: datetime.now(UTC))
-    app = create_app(sessionmaker, callers, clock)
+    app = create_app(sessionmaker, callers, clock, reset=reset if args.dev else None)
 
     async def serve() -> None:
         await prepare()
