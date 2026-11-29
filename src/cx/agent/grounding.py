@@ -26,8 +26,15 @@ _NUMBER = re.compile(r"(?<![\w.,])(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?(?!\w*\d)"
 _LIST_MARKER = re.compile(r"^\s*\d{1,2}[.)]\s", re.M)
 
 
+# "2026-10-29T12:00:00Z": split the date from the time, or the id rule above
+# would skip the "29" (followed by "T12") and a reply quoting the date would
+# look invented. Found in a step 5 run.
+_ISO_TIME = re.compile(r"(\d{4}-\d{2}-\d{2})T(?=\d{2}:)")
+
+
 def numbers(text: str) -> dict[Decimal, str]:
     """Numbers in the text, normalised (35 == 35.00), mapped to how they appeared."""
+    text = _ISO_TIME.sub(r"\1 ", text)
     text = _LIST_MARKER.sub(" ", text)
     found: dict[Decimal, str] = {}
     for m in _NUMBER.finditer(text):

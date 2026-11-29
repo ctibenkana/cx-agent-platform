@@ -17,7 +17,17 @@ from pydantic import Field
 from test_mcp_support import backend_for
 
 from cx.agent.conversation import Conversation
-from cx.agent.graph import REPLY_TOOL, Outcome, SupportReply, reply_from_text, unbacked_claims
+from cx.agent.graph import (
+    FALLBACK,
+    REPLY_TOOL,
+    SENDS_ELSEWHERE,
+    Outcome,
+    SupportReply,
+    handover_message,
+    reply_from_text,
+    unbacked_claims,
+)
+from cx.agent.toolbox import ToolEvent
 from cx.mcp.support_server import create_support_server
 
 pytestmark = pytest.mark.anyio
@@ -29,6 +39,7 @@ class ScriptedModel(BaseChatModel):
     script: list[AIMessage]
     seen: list[list[BaseMessage]] = Field(default_factory=list)
     tools: list[Any] = Field(default_factory=list)
+    bindings: list[list[Any]] = Field(default_factory=list)  # every bind_tools call
 
     @property
     def _llm_type(self) -> str:
@@ -40,6 +51,7 @@ class ScriptedModel(BaseChatModel):
 
     def bind_tools(self, tools: Any, **kwargs: Any) -> "ScriptedModel":
         self.tools = list(tools)
+        self.bindings.append(list(tools))
         return self
 
 
@@ -304,6 +316,7 @@ async def test_repeated_false_claim_never_reaches_the_customer(mcp: Client) -> N
     assert turn.model_calls == 2  # one correction, then no more looping
     assert "escalated this" not in turn.reply.message
     assert turn.reply.outcome is Outcome.ESCALATED
+    assert turn.reply.message == FALLBACK  # nothing was done, so nothing is claimed
     ticket = (await mcp.call_tool("get_ticket", {"ticket_id": convo.ticket_id})).structured_content
     assert ticket is not None
     assert ticket["queue"] == "general"  # a human reviews it
@@ -315,3 +328,31 @@ def test_outcome_label_is_removed_from_the_message() -> None:
         outcome=Outcome.PENDING_APPROVAL,
     )
     assert r.message == "A colleague is reviewing it."
+
+
+def test_handover_says_what_was_actually_done() -> None:
+    done = [
+        ToolEvent("refund_fee", {}, ok=True, write=True, ms=1),
+        ToolEvent("lock_account", {}, ok=False, write=True, ms=1, error="x"),  # failed: not said
+        ToolEvent("get_transaction", {}, ok=True, write=False, ms=1),
+    ]
+    message = handover_message(done)
+    assert message.startswith("I've refunded the fee to your balance.")
+    assert "locked" not in message
+    assert "colleague" in message
+    assert handover_message([]) == FALLBACK
+
+
+@pytest.mark.parametrize(
+    ("message", "flagged"),
+    [
+        ("Please contact our security team directly to unlock it.", True),
+        ("I recommend you contact our support team directly.", True),
+        ("You can reach out to support for this.", True),
+        ("I've asked our security team to contact you.", False),
+        ("Our security team will contact you within 2 business days.", False),
+        ("The team will be in touch if they need anything.", False),
+    ],
+)
+def test_sending_customers_elsewhere_is_caught(message: str, flagged: bool) -> None:
+    assert bool(SENDS_ELSEWHERE.search(message)) is flagged

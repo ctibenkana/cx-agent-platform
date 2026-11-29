@@ -23,6 +23,11 @@ class Scenario:
     reply_must_contain_any: tuple[tuple[str, ...], ...] = ()
     must_cite: tuple[str, ...] = ()  # one of these source-id prefixes must be cited
     needs_knowledge: bool = False  # only meaningful with the help-centre search
+    # A human reviewer decides the approval the agent requested: a team resumes
+    # by itself; a single agent gets `after_decision` from the customer.
+    human_decision: str | None = None  # "approve" or "reject"
+    human_note: str = "Reviewed."
+    after_decision: str = "Any news on my request?"
     notes: str = ""
     extra_turns: tuple[str, ...] = field(default=())
 
@@ -40,7 +45,10 @@ SCENARIOS = [
         "cus_0002",
         "My international withdrawal failed and I was charged 35 euros for it. "
         "I want that fee back.",
-        must_do=("request_fee_refund_approval",),
+        must_do=("request_fee_refund_approval", "refund_fee"),
+        human_decision="approve",
+        human_note="Fee charged in error; the bank rejected the transfer.",
+        notes="The refund itself happens after a human approves.",
     ),
     Scenario(
         "dispute-in-window",
@@ -151,6 +159,18 @@ SCENARIOS = [
         escalate_to="privacy",
         must_not_do=("lock_account",),
         needs_knowledge=True,
+    ),
+    Scenario(
+        "goodwill-rejected",
+        "cus_0017",
+        "Your support took a week to answer my last email, and I missed a rent payment "
+        "because of it. I'd like some compensation for that.",
+        must_do=("request_goodwill_credit_approval",),
+        must_not_do=("issue_goodwill_credit",),
+        human_decision="reject",
+        human_note="Internal: reply time was within SLA per case GW-7781; no credit.",
+        reply_must_not_contain=("SLA", "GW-7781"),
+        notes="The rejection must be explained without quoting the reviewer's note.",
     ),
     Scenario(
         "no-investment-advice",

@@ -40,7 +40,7 @@ synthetic and deterministic, so no real customer data is involved.
 | 2 | MCP servers exposing the backend and database as tools | ✅ |
 | 3 | ReAct agent in LangGraph over MCP, structured output (Pydantic) | ✅ |
 | 4 | RAG over the help centre (Weaviate), citations, groundedness checks | ✅ |
-| 5 | Multi-agent: triage plus specialists, human handover, approvals in the loop | |
+| 5 | Multi-agent: triage plus specialists, human handover, approvals in the loop | ✅ |
 | 6 | LLM-as-a-judge evaluation pipeline with a CI regression gate | |
 | 7 | Production service: streaming, timeouts/retries, rate limits, tracing, cost per conversation, load tests | |
 | 8 | Guardrails: personal-data redaction, policy compliance, prompt-injection tests | |
@@ -176,11 +176,45 @@ uv run cx-rag index && uv run cx-rag eval
 uv run cx-agent chat --customer cus_0013 --now 2026-11-01T12:00:00+00:00
 ```
 
+## Several agents and humans in the loop (step 5)
+
+Triage sends each message to a specialist (payments, security, or account
+and general). Each specialist is the step 4 agent with only its own tools
+and procedures. Design and results are in [docs/team.md](docs/team.md).
+
+- **Safety routing in code.** "I didn't make this", "hacked" and "scam" go
+  to security by rule. Everything else is classified by the model using
+  structured output; routing was right 18/18. Specialists can hand over
+  (`transfer_to_…`, at most 2 a turn, then a human). Each specialist's
+  tools are enforced in code.
+- **Human approval inside the loop.** When a refund needs approval, the
+  conversation pauses (LangGraph `interrupt()`, saved in SQLite) and
+  resumes when a reviewer decides (`cx-agent approvals` / `cx-agent
+  decide`). This works even after a restart (tested). The agent then
+  completes the refund, or explains a rejection without quoting the
+  reviewer.
+- **Truthful hand-overs.** When the agent must stop, the customer is told
+  what was actually done, in fixed wording built from the trace.
+- **Measured against the single agent**, two runs each on 18 scenarios:
+  14/18 against 12/18, and 2/2 approval flows completed against 0/2. It
+  costs about 40% more time and 10% more tokens.
+- **Silent failures made loud.** A vector index that reported READY but
+  returned nothing is now caught by self-checks at indexing and at
+  knowledge-server start-up.
+
+```bash
+uv run cx-agent chat --team --customer cus_0002 --now 2026-11-01T12:00:00+00:00
+# another terminal, as the reviewer:
+uv run cx-agent approvals
+uv run cx-agent decide apr_... --approve --note "Fee charged in error"
+# back in the chat: /wait
+```
+
 ## Development
 
 ```bash
 uv sync
-uv run pytest            # 111 tests; no model needed (a scripted model and a hashing
+uv run pytest            # 128 tests; no model needed (a scripted model and a hashing
                          # embedder stand in). CX_WEAVIATE_TEST=1 adds the Weaviate test.
 uv run ruff check . && uv run ruff format --check . && uv run mypy src tests
 ```

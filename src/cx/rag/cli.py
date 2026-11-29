@@ -30,7 +30,14 @@ async def open_retriever(alpha: float = 0.5) -> AsyncIterator[tuple[Retriever, W
     port = int(os.environ.get("CX_WEAVIATE_PORT", "8090"))
     grpc = int(os.environ.get("CX_WEAVIATE_GRPC_PORT", "50051"))
     embedder = OllamaEmbedder(url=os.environ.get("CX_OLLAMA_URL", "http://127.0.0.1:11434"))
-    async with weaviate.use_async_with_local(host=host, port=port, grpc_port=grpc) as client:
+    async with weaviate.use_async_with_local(
+        host=host,
+        port=port,
+        grpc_port=grpc,
+        skip_init_checks=True,  # no pypi.org call
+    ) as client:
+        if not await client.is_ready():
+            raise weaviate.exceptions.WeaviateConnectionError("Weaviate is not ready")
         store = WeaviateStore(client)
         yield Retriever(store, embedder, alpha=alpha), store
     await embedder.aclose()
@@ -43,6 +50,12 @@ async def run(args: argparse.Namespace) -> None:
             chunks = load_chunks()
             written = await retriever.build(chunks)
             print(f"{len(chunks)} chunks, {written} written ({retriever.embedder.name})")
+            # Every chunk must find itself by vector search, or the index is broken.
+            retriever.mode = "vector"
+            missing = await retriever.unfindable(chunks)
+            print(f"self-check: {len(chunks) - len(missing)}/{len(chunks)} chunks find themselves")
+            if len(missing) > len(chunks) // 10:
+                sys.exit(f"cx-rag: index looks broken ({missing[:5]}...); try --recreate")
         elif args.command == "search":
             for h in await retriever.search(args.query, k=args.k, mode=args.mode):
                 print(f"{h.score:.3f}  {h.chunk.id:55} [{h.chunk.audience}]")

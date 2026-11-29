@@ -127,6 +127,9 @@ def test_numbers_are_normalised_and_ids_ignored() -> None:
     # Numbered list markers aren't claims; numbers inside the items still are.
     steps = "To close it:\n1. Withdraw everything.\n2. Ask support.\n3) Wait 7 days."
     assert ungrounded_numbers(steps, []) == ["7"]
+    # A date quoted from an ISO timestamp is grounded.
+    shown = ['{"at":"2026-10-29T12:00:00Z","fee":"2.50"}']
+    assert ungrounded_numbers("Your withdrawal on 2026-10-29 failed.", shown) == []
 
 
 @pytest.fixture
@@ -230,7 +233,7 @@ async def test_weaviate_store_index_is_idempotent_and_searchable() -> None:
     from cx.rag.store import WeaviateStore
 
     port = int(os.environ.get("CX_WEAVIATE_PORT", "8090"))
-    async with weaviate.use_async_with_local(port=port) as client:
+    async with weaviate.use_async_with_local(port=port, skip_init_checks=True) as client:
         store = WeaviateStore(client, collection="TestHelpChunk")
         await store.ensure_schema(recreate=True)
         retriever = Retriever(store, HashEmbedder())
@@ -262,3 +265,23 @@ async def test_auto_retrieval_puts_sources_in_front_of_the_model(
     assert "kb-withdrawals#cancelling-a-withdrawal" in turn.consulted
     reply_schema = next(t for t in model.tools if t["function"]["name"] == "reply_to_customer")
     assert "sources" in reply_schema["function"]["parameters"]["required"]
+
+
+class EmptyStore(MemoryStore):
+    """What a broken index looks like: everything 'works', nothing comes back."""
+
+    async def search(self, *args: Any, **kwargs: Any) -> list[Any]:
+        return []
+
+
+async def test_self_checks_catch_a_silently_empty_index() -> None:
+    healthy = await memory_retriever(mode="vector")
+    chunks = load_chunks()
+    assert len(await healthy.unfindable(chunks)) <= len(chunks) // 10
+    await healthy.check_ready()
+
+    broken = Retriever(EmptyStore(), HashEmbedder(), mode="vector")
+    await broken.build(chunks)
+    assert await broken.unfindable(chunks[:5]) == [c.id for c in chunks[:5]]
+    with pytest.raises(RuntimeError, match="cx-rag index --recreate"):
+        await broken.check_ready()

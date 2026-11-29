@@ -79,6 +79,34 @@ dropped the second time. These checks are cheap and certain where they
 apply. Whether a statement *means* what its source says needs a judge
 (step 6).
 
+## Incident: an index that looked healthy and returned nothing
+
+After Docker Desktop restarted, Weaviate still held all 57 objects and
+reported its vector index `READY`, but **vector search returned nothing**.
+Keyword search still worked, and hybrid "worked" through its keyword half.
+Nothing failed loudly:
+- The knowledge server's searches succeeded with zero results.
+- The agent honestly told customers it couldn't find how long withdrawals
+  take.
+- Four full scenario runs completed before the transcripts showed it.
+
+The indexer couldn't repair it either, because it rewrites only chunks
+whose content changed.
+
+What changed ([retriever.py](../src/cx/rag/retriever.py)):
+- **The knowledge server refuses to start** if a plain test question finds
+  nothing, and names the fix (`cx-rag index --recreate`). An empty index
+  must not look like "no answer".
+- **`cx-rag index` checks itself:** every chunk must find itself by vector
+  search. On the broken index this printed `0/57`; after `--recreate`,
+  `57/57`.
+- Both checks are tested against a store that "works" but returns nothing,
+  and both caught the real broken index before it was rebuilt.
+
+The lesson for operations: a health check has to exercise the path users
+depend on (embed, search, get results), not ask the database whether it
+feels ready.
+
 ## Results on the scenarios
 
 `cx-agent scenarios` was run with the step 3 scenarios plus five that only

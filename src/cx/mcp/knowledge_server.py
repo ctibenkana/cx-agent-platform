@@ -89,6 +89,10 @@ def main() -> None:
         host=os.environ.get("CX_WEAVIATE_HOST", "127.0.0.1"),
         port=int(os.environ.get("CX_WEAVIATE_PORT", "8090")),
         grpc_port=int(os.environ.get("CX_WEAVIATE_GRPC_PORT", "50051")),
+        # The default start-up checks include a request to pypi.org for the latest
+        # client version: an internet call we don't need, which failed a start-up
+        # during a network blip. We check readiness ourselves instead.
+        skip_init_checks=True,
     )
     embedder = OllamaEmbedder(url=os.environ.get("CX_OLLAMA_URL", "http://127.0.0.1:11434"))
     mode = os.environ.get("CX_RETRIEVAL_MODE", "vector")  # see docs/rag.md for why
@@ -97,6 +101,9 @@ def main() -> None:
     @asynccontextmanager
     async def lifespan(_: MCPServer[Any]) -> AsyncIterator[None]:
         await client.connect()
+        if not await client.is_ready():
+            raise RuntimeError("Weaviate is not ready; try `docker compose up -d weaviate`")
+        await retriever.check_ready()  # an empty index must not look like "no answer"
         try:
             yield
         finally:

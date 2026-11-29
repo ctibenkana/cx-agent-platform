@@ -20,6 +20,7 @@
   to a human and tells the customer so, instead of looping.
 """
 
+import contextlib
 import json
 import operator
 import re
@@ -48,7 +49,11 @@ from cx.agent.grounding import ungrounded_numbers, unknown_citations
 from cx.agent.toolbox import Toolbox, ToolEvent
 
 REPLY_TOOL = "reply_to_customer"
+TRANSFER_PREFIX = "transfer_to_"
 CHECK_PREFIX = "[Automatic check, not from the customer] "
+UPDATE_PREFIX = "[System update, not from the customer] "
+NOT_FROM_CUSTOMER = (CHECK_PREFIX, UPDATE_PREFIX)
+APPROVAL_TOOLS = frozenset({"request_fee_refund_approval", "request_goodwill_credit_approval"})
 HANDOVER = "handover"  # name of the canned message written by code, not the model
 AUTO_RETRIEVAL = "auto_retrieval"  # name of the search call made by code, not the model
 WRITTEN_BY_CODE = frozenset({HANDOVER, AUTO_RETRIEVAL})
@@ -115,6 +120,12 @@ class AgentState(TypedDict):
     turn_start: int  # index into trace where this turn began
     checked: bool  # the review has sent a reply back once this turn
     rejected: Annotated[list[dict[str, Any]], operator.add]  # drafts the review stopped
+    # Multi-agent (team.py); unused by a single agent.
+    specialist: str | None  # who is handling the turn
+    transfer: str | None  # set when a specialist hands the turn to another
+    transfers: int  # hand-overs this turn
+    pending_approval: str | None  # approval id a human must decide before we continue
+    route_log: Annotated[list[dict[str, Any]], operator.add]  # who handled what, and why
 
 
 def infer_outcome(events: Sequence[ToolEvent]) -> Outcome:
@@ -222,10 +233,78 @@ CLAIMS: list[tuple[re.Pattern[str], frozenset[str], str]] = [
 ]
 
 
+# "contact our security team", "reach out to support directly": customers have
+# no way to do that (seen in step 4 and step 5 runs despite the prompt rule).
+SENDS_ELSEWHERE = re.compile(
+    r"\b(?:contact|reach out to|get in touch with|call|email|write to)\s+(?:our|the|acme)?\s*"
+    r"(?:wallet\s+)?(?:\w+\s+)?(?:team|support|department|specialists?)\b(?!\s+(?:has|have|will))",
+    re.I,
+)
+
+
 def unbacked_claims(message: str, done: set[str]) -> list[str]:
     """Actions the message says were taken that no successful tool call backs up."""
     text = message.lower()
     return [what for pattern, tools, what in CLAIMS if pattern.search(text) and not tools & done]
+
+
+async def search_with_customer_message(
+    toolbox: Toolbox, state: AgentState, k: int
+) -> dict[str, Any]:
+    """Search the knowledge base with the latest customer message, recorded as
+    a (code-made) search call and its result."""
+    question = next(m.text for m in reversed(state["messages"]) if isinstance(m, HumanMessage))
+    args = {"query": question[:300], "k": k}
+    text, event = await toolbox.call("search_help_center", args)
+    call_id = f"auto_{len(state['trace'])}"
+    searched = AIMessage(
+        "",
+        name=AUTO_RETRIEVAL,
+        tool_calls=[{"name": "search_help_center", "args": args, "id": call_id}],
+    )
+    status = "success" if event.ok else "error"
+    found = ToolMessage(text, tool_call_id=call_id, status=status, name="search_help_center")
+    return {"messages": [searched, found], "trace": [event]}
+
+
+# What to tell the customer about each action that succeeded, when the model's
+# own reply can't be sent. Fixed wording, so it can't be wrong about what happened.
+DONE_SAYS = {
+    "refund_fee": "I've refunded the fee to your balance.",
+    "issue_goodwill_credit": "I've added the credit to your balance.",
+    "cancel_withdrawal": "I've cancelled the withdrawal; the money is back in your balance.",
+    "open_card_dispute": "I've opened a dispute for that card payment.",
+    "lock_account": "I've locked your account to keep it safe.",
+    "send_verification_link": "I've sent you a new identity-verification link by email.",
+    "request_fee_refund_approval": "I've asked a colleague to review your refund.",
+    "request_goodwill_credit_approval": "I've asked a colleague to review your request.",
+}
+
+
+def handover_message(done_this_turn: Sequence[ToolEvent]) -> str:
+    """The fallback reply: what was actually done (from the trace), then the hand-over."""
+    said = [DONE_SAYS[e.name] for e in done_this_turn if e.ok and e.name in DONE_SAYS]
+    if not said:
+        return FALLBACK
+    return " ".join(dict.fromkeys(said)) + (
+        " I've also asked a colleague to look at your conversation; they'll follow up if "
+        "anything else is needed."
+    )
+
+
+async def hand_over_to_human(
+    toolbox: Toolbox, reason: str, state: AgentState | None = None
+) -> dict[str, Any]:
+    """Stop, give the ticket to a human, and tell the customer what was done."""
+    done = state["trace"][state.get("turn_start", 0) :] if state else []
+    message = handover_message(done)
+    _, event = await toolbox.call("escalate_ticket", {"queue": "general", "summary": reason})
+    outcome = Outcome.ESCALATED
+    return {
+        "reply": SupportReply(message=message, outcome=outcome),
+        "messages": [AIMessage(message, name=HANDOVER)],
+        "trace": [event],
+    }
 
 
 def build_agent(
@@ -238,12 +317,31 @@ def build_agent(
     max_steps: int = 8,
     checkpointer: BaseCheckpointSaver[Any] | None = None,
     auto_retrieve: int = 0,
+    transfers: dict[str, str] | None = None,
 ) -> CompiledStateGraph[AgentState, None, AgentState, AgentState]:
     """auto_retrieve > 0: before the model's first call in a turn, search the
     knowledge base with the customer's message and put the top results in
     front of the model, rather than relying on it to decide to search."""
     knowledge = "search_help_center" in {d["function"]["name"] for d in tool_definitions}
-    definitions = [*tool_definitions, reply_definition(require_sources=knowledge)]
+    # transfers: {"security": "account takeovers, scams, ..."}, one tool per colleague.
+    transfer_definitions = [
+        {
+            "type": "function",
+            "function": {
+                "name": TRANSFER_PREFIX + who,
+                "description": f"Hand this conversation to the {who} specialist ({scope}). "
+                "Call it alone, instead of replying, when the request is theirs.",
+                "parameters": {"type": "object", "properties": {}, "required": []},
+            },
+        }
+        for who, scope in (transfers or {}).items()
+    ]
+    definitions = [
+        *tool_definitions,
+        *transfer_definitions,
+        reply_definition(require_sources=knowledge),
+    ]
+    allowed = {d["function"]["name"] for d in tool_definitions}
     model = llm.bind_tools(definitions)
     # What's left of the context window for history, after the system prompt,
     # tool definitions and room for the answer.
@@ -263,18 +361,7 @@ def build_agent(
         return {"messages": [ai]}
 
     async def retrieve(state: AgentState) -> dict[str, Any]:
-        question = next(m.text for m in reversed(state["messages"]) if isinstance(m, HumanMessage))
-        args = {"query": question[:300], "k": auto_retrieve}
-        text, event = await toolbox.call("search_help_center", args)
-        call_id = f"auto_{len(state['trace'])}"
-        searched = AIMessage(
-            "",
-            name=AUTO_RETRIEVAL,
-            tool_calls=[{"name": "search_help_center", "args": args, "id": call_id}],
-        )
-        status = "success" if event.ok else "error"
-        found = ToolMessage(text, tool_call_id=call_id, status=status)
-        return {"messages": [searched, found], "trace": [event]}
+        return await search_with_customer_message(toolbox, state, auto_retrieve)
 
     def after_model(state: AgentState) -> str:
         last = state["messages"][-1]
@@ -283,7 +370,25 @@ def build_agent(
             return "plain_reply"
         if len(calls) == 1 and calls[0]["name"] == REPLY_TOOL:
             return "reply"
+        if len(calls) == 1 and calls[0]["name"].startswith(TRANSFER_PREFIX) and transfers:
+            return "transfer"
         return "tools"
+
+    def transfer(state: AgentState) -> dict[str, Any]:
+        last = state["messages"][-1]
+        assert isinstance(last, AIMessage)
+        call = last.tool_calls[0]
+        who = call["name"].removeprefix(TRANSFER_PREFIX)
+        if who not in (transfers or {}):
+            back = ToolMessage(
+                f"ERROR: no colleague called {who}.", tool_call_id=call["id"], status="error"
+            )
+            return {"messages": [back]}
+        ack = ToolMessage(f"Transferred to {who}.", tool_call_id=call["id"], name=call["name"])
+        return {"messages": [ack], "transfer": who}
+
+    def after_transfer(state: AgentState) -> str:
+        return END if state.get("transfer") else "model"
 
     async def run_tools(state: AgentState) -> dict[str, Any]:
         last = state["messages"][-1]
@@ -291,16 +396,26 @@ def build_agent(
         results: list[BaseMessage] = []
         events: list[ToolEvent] = []
         # Sequential on purpose: writes stay in the order the model chose.
+        update: dict[str, Any] = {}
         for call in last.tool_calls:
-            if call["name"] == REPLY_TOOL:
-                text = "ERROR: call reply_to_customer alone, after your other tools return."
+            name = call["name"]
+            if name == REPLY_TOOL or name.startswith(TRANSFER_PREFIX):
+                text = f"ERROR: call {name} alone, after your other tools return."
                 results.append(ToolMessage(text, tool_call_id=call["id"], status="error"))
                 continue
-            text, event = await toolbox.call(call["name"], call["args"])
+            if name not in allowed:
+                # Specialists see only their own tools; don't run another's.
+                text = f"ERROR not_available: {name} isn't one of your tools."
+                results.append(ToolMessage(text, tool_call_id=call["id"], status="error"))
+                continue
+            text, event = await toolbox.call(name, call["args"])
             events.append(event)
             status = "success" if event.ok else "error"
-            results.append(ToolMessage(text, tool_call_id=call["id"], status=status))
-        return {"messages": results, "trace": events, "steps": state["steps"] + 1}
+            results.append(ToolMessage(text, tool_call_id=call["id"], status=status, name=name))
+            if event.ok and name in APPROVAL_TOOLS:
+                with contextlib.suppress(ValueError, KeyError):
+                    update["pending_approval"] = json.loads(text)["approval_id"]
+        return {**update, "messages": results, "trace": events, "steps": state["steps"] + 1}
 
     def after_tools(state: AgentState) -> str:
         return "give_up" if state["steps"] >= max_steps else "model"
@@ -312,28 +427,32 @@ def build_agent(
             f"says you {c}, but no tool call did that"
             for c in unbacked_claims(candidate.message, done)
         ]
+        # What the model was shown, from the saved history (so this still works
+        # for a conversation reloaded after a restart).
         customer = [
             m.text
             for m in state["messages"]
-            if isinstance(m, HumanMessage) and not m.text.startswith(CHECK_PREFIX)
+            if isinstance(m, HumanMessage) and not m.text.startswith(NOT_FROM_CUSTOMER)
         ]
-        shown = [system, *toolbox.results, *customer]
+        results = [
+            m for m in state["messages"] if isinstance(m, ToolMessage) and m.status != "error"
+        ]
+        shown = [system, *(m.text for m in results), *customer]
         invented = ungrounded_numbers(candidate.message, shown)
         if invented:
             problems.append(
                 f"mentions {', '.join(invented)}, which no tool result, help-centre source "
                 "or customer message gave you"
             )
-        return problems, unknown_citations(candidate.sources, toolbox.retrieved)
+        if SENDS_ELSEWHERE.search(candidate.message):
+            problems.append(
+                "tells the customer to contact a team, which customers can't do; if a team "
+                "must act, call escalate_ticket yourself and say you have"
+            )
+        return problems, unknown_citations(candidate.sources, retrieved_sources(results))
 
-    async def hand_over(reason: str) -> dict[str, Any]:
-        """Stop, give the ticket to a human, and tell the customer so."""
-        _, event = await toolbox.call("escalate_ticket", {"queue": "general", "summary": reason})
-        return {
-            "reply": SupportReply(message=FALLBACK, outcome=Outcome.ESCALATED),
-            "messages": [AIMessage(FALLBACK, name=HANDOVER)],
-            "trace": [event],
-        }
+    async def hand_over(reason: str, state: AgentState) -> dict[str, Any]:
+        return await hand_over_to_human(toolbox, reason, state)
 
     async def decide(
         state: AgentState, candidate: SupportReply
@@ -363,7 +482,8 @@ def build_agent(
         update = await hand_over(
             "The AI agent's reply failed its grounding checks twice ("
             + "; ".join(problems)
-            + "). Please review the conversation."
+            + "). Please review the conversation.",
+            state,
         )
         return None, {**update, "rejected": rejected}, ""
 
@@ -409,7 +529,8 @@ def build_agent(
     async def give_up(state: AgentState) -> dict[str, Any]:
         return await hand_over(
             f"The AI agent stopped after {max_steps} tool rounds without finishing. "
-            "Please review the conversation."
+            "Please review the conversation.",
+            state,
         )
 
     g = StateGraph(AgentState)
@@ -419,12 +540,14 @@ def build_agent(
     g.add_node("reply", reply)
     g.add_node("plain_reply", plain_reply)
     g.add_node("give_up", give_up)
+    g.add_node("transfer", transfer)
     if auto_retrieve and knowledge:
         g.add_edge(START, "retrieve")
         g.add_edge("retrieve", "model")
     else:
         g.add_edge(START, "model")
-    g.add_conditional_edges("model", after_model, ["tools", "reply", "plain_reply"])
+    g.add_conditional_edges("model", after_model, ["tools", "reply", "plain_reply", "transfer"])
+    g.add_conditional_edges("transfer", after_transfer, ["model", END])
     g.add_conditional_edges("tools", after_tools, ["model", "give_up"])
     for node in ("reply", "plain_reply"):
         g.add_conditional_edges(node, after_reply, ["model", END])
@@ -432,11 +555,25 @@ def build_agent(
     return g.compile(checkpointer=checkpointer)
 
 
+def retrieved_sources(results: Sequence[ToolMessage]) -> list[str]:
+    """Source ids from search_help_center results in the history."""
+    ids: list[str] = []
+    for m in results:
+        if m.name == "search_help_center":
+            with contextlib.suppress(ValueError, KeyError, TypeError):
+                ids += [r["source"] for r in json.loads(m.text)["results"]]
+    return ids
+
+
 def turn_input(text: str, trace_length: int) -> dict[str, Any]:
+    """A new customer message. pending_approval is left as it is: a decision
+    still awaited survives the customer writing again."""
     return {
         "messages": [HumanMessage(text)],
         "steps": 0,
         "reply": None,
         "turn_start": trace_length,
         "checked": False,
+        "transfer": None,
+        "transfers": 0,
     }
