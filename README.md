@@ -38,7 +38,7 @@ synthetic and deterministic, so no real customer data is involved.
 |---|---|---|
 | 1 | Support backend (async FastAPI), policies, synthetic data, help centre | ✅ |
 | 2 | MCP servers exposing the backend and database as tools | ✅ |
-| 3 | ReAct agent in LangGraph over MCP, structured output (Pydantic) | |
+| 3 | ReAct agent in LangGraph over MCP, structured output (Pydantic) | ✅ |
 | 4 | RAG over the help centre (Weaviate), citations, groundedness checks | |
 | 5 | Multi-agent: triage plus specialists, human handover, approvals in the loop | |
 | 6 | LLM-as-a-judge evaluation pipeline with a CI regression gate | |
@@ -116,11 +116,41 @@ backend. Design notes and client setup are in [docs/mcp.md](docs/mcp.md).
     in a `WHERE` clause.
   - Each query is limited to 200 rows and 2 seconds.
 
+## The support agent (step 3)
+
+A ReAct agent in LangGraph that chats with a signed-in customer and acts
+through the MCP tools. It runs on a free local model (Qwen3 4B Instruct via
+Ollama). Design and results are in [docs/agent.md](docs/agent.md).
+
+- **Structured output inside the loop:** the turn ends with a validated
+  `SupportReply`. Plain-text answers are handled too, and reasoning never
+  reaches the customer.
+- **Code owns what must not go wrong.** The customer and ticket are bound
+  by code and hidden from the model. Every transaction or approval id is
+  checked for ownership, which stopped a prompt injection the model fell
+  for. Replies that claim actions the trace doesn't show are sent back, or
+  handed to a human.
+- **Context management:** history is trimmed to a token budget without
+  orphaning tool results, long results are truncated, and every turn
+  reports tokens and time.
+- **Safe failure:** after 8 tool rounds, the ticket goes to a human.
+- **Scenario runs:** 9/12 on the first version, then 12/12 after fixing the
+  failures it found (a made-up approval id, a missing escalation, an action
+  claimed but not taken). The gap between those runs is documented
+  honestly in the design notes.
+
+```bash
+ollama pull qwen3:4b-instruct
+uv run cx-backend --dev --as-of 2026-11-01T12:00:00+00:00 --freeze-time     # terminal 1
+uv run cx-agent chat --customer cus_0010 --now 2026-11-01T12:00:00+00:00   # terminal 2
+uv run cx-agent scenarios --now 2026-11-01T12:00:00+00:00
+```
+
 ## Development
 
 ```bash
 uv sync
-uv run pytest            # 64 tests
+uv run pytest            # 93 tests (no model needed: a scripted model stands in)
 uv run ruff check . && uv run ruff format --check . && uv run mypy src tests
 ```
 

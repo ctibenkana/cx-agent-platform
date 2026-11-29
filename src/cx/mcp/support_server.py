@@ -94,6 +94,7 @@ class Balance(BaseModel):
 
 class Txn(BaseModel):
     id: str
+    customer_id: str
     type: TxnType
     status: TxnStatus
     amount: str
@@ -153,6 +154,7 @@ class Credit(BaseModel):
 
 class Approval(BaseModel):
     approval_id: str
+    customer_id: str
     action: str
     status: Literal["pending", "approved", "rejected", "used"]
     params: dict[str, str]
@@ -184,6 +186,7 @@ def customer_view(c: dict[str, Any]) -> Customer:
 def txn_view(t: dict[str, Any]) -> Txn:
     return Txn(
         id=t["id"],
+        customer_id=t["customer_id"],
         type=t["type"],
         status=t["status"],
         amount=t["amount"],
@@ -215,6 +218,7 @@ def ticket_view(t: dict[str, Any]) -> Ticket:
 def approval_view(a: dict[str, Any]) -> Approval:
     return Approval(
         approval_id=a["id"],
+        customer_id=a["customer_id"],
         action=a["action"],
         status=a["status"],
         params=a["params"],
@@ -414,7 +418,11 @@ def create_support_server(backend: BackendClient) -> MCPServer[Any]:
     async def refund_fee(
         transaction_id: TxnId,
         approval_id: Annotated[
-            str | None, Field(description="Needed for fees over 25.00, once approved.")
+            str | None,
+            Field(
+                description="Omit for fees of 25.00 or less. Over 25.00: the approval_id "
+                "that request_fee_refund_approval returned, once approved. Never make one up."
+            ),
         ] = None,
     ) -> Annotated[CallToolResult, Credit]:
         """Refund the fee of a failed or reversed transaction. Fees up to 25.00 you can
