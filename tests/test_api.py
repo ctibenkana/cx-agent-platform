@@ -2,7 +2,10 @@
 
 import asyncio
 
+import pytest
 from conftest import Client, error_code, find_txn, txn_of
+
+pytestmark = pytest.mark.anyio
 
 
 async def balance(client: Client, customer_id: str, currency: str) -> tuple[str, str]:

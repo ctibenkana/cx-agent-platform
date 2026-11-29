@@ -8,6 +8,7 @@ requires-python = ">=3.13"
 dependencies = [
     "aiosqlite>=0.22.1",
     "fastapi>=0.163.0",
+    "mcp>=2.3.0",
     "pydantic>=2.14.3",
     "sqlalchemy[asyncio]>=2.1.8",
     "uvicorn>=0.54.0",
@@ -15,6 +16,8 @@ dependencies = [
 
 [project.scripts]
 cx-backend = "cx.backend.__main__:main"
+cx-mcp-support = "cx.mcp.cli:main"
+cx-mcp-analytics = "cx.mcp.analytics_server:main"
 
 [build-system]
 requires = ["uv_build>=0.11,<0.12"]
@@ -46,14 +49,12 @@ plugins = ["pydantic.mypy"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-asyncio_mode = "auto"
-asyncio_default_fixture_loop_scope = "function"
 
 [dependency-groups]
 dev = [
+    "anyio>=4.16.0",
     "httpx>=0.28.1",
     "mypy>=2.4.1",
     "pytest>=9.2.0",
-    "pytest-asyncio>=1.5.0",
     "ruff>=0.17.5",
 ]

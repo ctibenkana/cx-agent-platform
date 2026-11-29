@@ -37,7 +37,7 @@ synthetic and deterministic, so no real customer data is involved.
 | # | Step | Status |
 |---|---|---|
 | 1 | Support backend (async FastAPI), policies, synthetic data, help centre | ✅ |
-| 2 | MCP servers exposing the backend and database as tools | |
+| 2 | MCP servers exposing the backend and database as tools | ✅ |
 | 3 | ReAct agent in LangGraph over MCP, structured output (Pydantic) | |
 | 4 | RAG over the help centre (Weaviate), citations, groundedness checks | |
 | 5 | Multi-agent: triage plus specialists, human handover, approvals in the loop | |
@@ -95,11 +95,32 @@ retrieval corpus for step 4. A test checks that the numbers written in them
 (the 120-day dispute window, the 25.00 and 50.00 limits) match the ones the
 backend enforces.
 
+## MCP servers (step 2)
+
+Two MCP servers built on the official Python SDK connect agents to the
+backend. Design notes and client setup are in [docs/mcp.md](docs/mcp.md).
+
+- **Support tools** (`cx-mcp-support`): 18 tools such as
+  `get_customer_overview`, `refund_fee`, `request_fee_refund_approval`,
+  `lock_account` and `escalate_ticket`.
+  - Typed outputs (Pydantic output schemas), sent to the model as compact
+    JSON that is 35% smaller than the default rendering.
+  - Refusals arrive as tool errors that say what to do next.
+  - Retries reuse the idempotency key: a refund whose response was lost is
+    applied once (tested).
+  - Human-only actions are not exposed at all.
+- **Support analytics** (`cx-mcp-analytics`): read-only SQL for questions
+  across all cases.
+  - An SQLite authorizer allows only single SELECTs on allowlisted columns.
+    Names, emails, free text and compliance reasons can't be read, not even
+    in a `WHERE` clause.
+  - Each query is limited to 200 rows and 2 seconds.
+
 ## Development
 
 ```bash
 uv sync
-uv run pytest            # 35 tests
+uv run pytest            # 64 tests
 uv run ruff check . && uv run ruff format --check . && uv run mypy src tests
 ```
 

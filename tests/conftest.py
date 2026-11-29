@@ -6,6 +6,7 @@ from typing import Any
 
 import httpx
 import pytest
+from fastapi import FastAPI
 
 from cx.backend.app import create_app
 from cx.backend.auth import DEV_TOKENS, Callers
@@ -13,6 +14,14 @@ from cx.backend.db import create_schema, make_engine, make_sessionmaker
 from cx.backend.seed import seed
 
 AS_OF = datetime(2026, 11, 1, 12, 0, tzinfo=UTC)
+
+
+# Async tests run on anyio's pytest plugin (bundled with anyio), which keeps an
+# async fixture's setup and teardown in one task, as MCP's task groups require.
+# Each async test module sets `pytestmark = pytest.mark.anyio`.
+@pytest.fixture
+def anyio_backend() -> str:
+    return "asyncio"
 
 
 class Client:
@@ -34,17 +43,27 @@ class Client:
 
 
 @pytest.fixture
-async def http(tmp_path: Path) -> AsyncIterator[httpx.AsyncClient]:
-    engine = make_engine(f"sqlite+aiosqlite:///{tmp_path / 'cx.db'}")
+def db_path(tmp_path: Path) -> Path:
+    return tmp_path / "cx.db"
+
+
+@pytest.fixture
+async def app(db_path: Path) -> AsyncIterator[FastAPI]:
+    """The support API on a freshly seeded SQLite file."""
+    engine = make_engine(f"sqlite+aiosqlite:///{db_path}")
     sessionmaker = make_sessionmaker(engine)
     await create_schema(engine)
     await seed(sessionmaker, AS_OF, filler=20)
-    app = create_app(sessionmaker, Callers.from_tokens(DEV_TOKENS), clock=lambda: AS_OF)
+    yield create_app(sessionmaker, Callers.from_tokens(DEV_TOKENS), clock=lambda: AS_OF)
+    await engine.dispose()
+
+
+@pytest.fixture
+async def http(app: FastAPI) -> AsyncIterator[httpx.AsyncClient]:
     async with httpx.AsyncClient(
         transport=httpx.ASGITransport(app=app), base_url="http://test"
     ) as client:
         yield client
-    await engine.dispose()
 
 
 @pytest.fixture
