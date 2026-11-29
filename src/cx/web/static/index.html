@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Support Console</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <strong>Acme Wallet</strong> support console
+      <span class="muted">fictional company, synthetic data</span>
+    </div>
+    <nav class="tabs" role="tablist">
+      <a href="#chat" role="tab" data-tab="chat">Chat</a>
+      <a href="#reviewer" role="tab" data-tab="reviewer">Reviewer <span id="queue-count" class="count" hidden></span></a>
+      <a href="#results" role="tab" data-tab="results">Results</a>
+    </nav>
+    <button id="theme" class="ghost" type="button" aria-label="Switch light or dark theme">◐</button>
+  </header>
+
+  <main>
+    <!-- Chat -->
+    <section id="tab-chat" class="tab" hidden>
+      <div id="chat-unavailable" class="banner" hidden></div>
+      <div class="chat-layout">
+        <aside class="panel customers">
+          <h2>Signed-in customer</h2>
+          <p class="muted small">Each is set up for one support situation.</p>
+          <ul id="customer-list" class="list"></ul>
+          <fieldset class="mode">
+            <legend>Agent</legend>
+            <label><input type="radio" name="mode" value="team" checked> Team (triage + specialists)</label>
+            <label><input type="radio" name="mode" value="single"> Single agent</label>
+          </fieldset>
+          <button id="start-chat" type="button" disabled>Start chat</button>
+        </aside>
+
+        <section class="panel conversation">
+          <div class="conv-head">
+            <h2 id="chat-title">No chat yet</h2>
+            <span id="chat-meta" class="muted small"></span>
+          </div>
+          <div id="messages" class="messages" aria-live="polite">
+            <p class="empty muted">Pick a customer and start a chat. Replies take 10–25 seconds on the local model.</p>
+          </div>
+          <div id="waiting" class="banner waiting" hidden></div>
+          <form id="composer" class="composer">
+            <button id="suggest" type="button" class="ghost small" hidden></button>
+            <div class="row">
+              <textarea id="input" rows="2" placeholder="Write as the customer…" disabled></textarea>
+              <button id="send" type="submit" disabled>Send</button>
+            </div>
+          </form>
+        </section>
+
+        <aside class="panel behind">
+          <h2>Behind the scenes</h2>
+          <p class="muted small">For the selected reply. Click a reply to inspect it.</p>
+          <div id="inspector"><p class="muted">Nothing yet.</p></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Reviewer -->
+    <section id="tab-reviewer" class="tab" hidden>
+      <div class="panel">
+        <div class="conv-head">
+          <h2>Approval queue</h2>
+          <button id="refresh-queue" class="ghost small" type="button">Refresh</button>
+        </div>
+        <p class="muted small">You are the human reviewer. AI agents can't approve their own
+          requests; deciding one here resumes the paused chat.</p>
+        <div id="queue"></div>
+      </div>
+    </section>
+
+    <!-- Results -->
+    <section id="tab-results" class="tab" hidden>
+      <div class="panel">
+        <h2>Scenario runs</h2>
+        <p class="muted small">Each run: one conversation per scenario on a freshly seeded
+          backend, checked against what the agent <em>did</em> (its tool calls).</p>
+        <div class="filters" id="step-filter" role="group" aria-label="Step"></div>
+        <div id="runs-table"></div>
+      </div>
+      <div class="panel">
+        <h2>Scenario by scenario</h2>
+        <p class="muted small">Click a cell to replay that conversation.</p>
+        <div class="legend" id="grid-legend"></div>
+        <div id="grid"></div>
+      </div>
+      <div class="panel">
+        <h2>Retrieval quality</h2>
+        <p class="muted small" id="retrieval-note"></p>
+        <div id="retrieval"></div>
+      </div>
+    </section>
+
+    <!-- Replay -->
+    <section id="tab-replay" class="tab" hidden>
+      <div class="panel">
+        <a href="#results" class="small">← Results</a>
+        <h2 id="replay-title"></h2>
+        <p id="replay-meta" class="muted small"></p>
+        <div class="replay-layout">
+          <div id="replay-messages" class="messages"></div>
+          <div id="replay-inspector"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>

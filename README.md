@@ -9,6 +9,8 @@ the risky actions, and every answer is evaluated automatically.
 The company, its customers and its policies are all made up. The data is
 synthetic and deterministic, so no real customer data is involved.
 
+**See it working:** [screenshots of the console](#the-console-see-it-working).
+
 ## Design principles
 
 - **The backend enforces policy; it doesn't trust the agent.** Agents are
@@ -41,6 +43,7 @@ synthetic and deterministic, so no real customer data is involved.
 | 3 | ReAct agent in LangGraph over MCP, structured output (Pydantic) | ✅ |
 | 4 | RAG over the help centre (Weaviate), citations, groundedness checks | ✅ |
 | 5 | Multi-agent: triage plus specialists, human handover, approvals in the loop | ✅ |
+| 5½ | Web console: chat with behind-the-scenes view, reviewer queue, results and replay | ✅ |
 | 6 | LLM-as-a-judge evaluation pipeline with a CI regression gate | |
 | 7 | Production service: streaming, timeouts/retries, rate limits, tracing, cost per conversation, load tests | |
 | 8 | Guardrails: personal-data redaction, policy compliance, prompt-injection tests | |
@@ -210,11 +213,46 @@ uv run cx-agent decide apr_... --approve --note "Fee charged in error"
 # back in the chat: /wait
 ```
 
+## The console: see it working
+
+A local web console shows everything the project does, in one place
+(`uv run cx-web`, then http://127.0.0.1:8300).
+
+![Chat with the team, after a human approved the refund](docs/img/console-chat.png)
+
+- **Chat:** talk to the agent as any of the scenario customers, on the team
+  or the single agent. Next to each reply, **Behind the scenes** shows:
+  - which specialist handled it, and why
+  - every tool call with its arguments and outcome
+  - the help-centre sections consulted
+  - any drafts the checks held back, with their reasons
+  - tokens and time
+  When a refund needs approval, the chat pauses and continues by itself
+  once you decide it in the **Reviewer** tab.
+- **Results:** every recorded run from steps 3 to 5, plus the retrieval
+  evaluation. A scenario-by-scenario grid opens any conversation in
+  **Replay**, which needs no model: below, the drafts the checks stopped,
+  and the truthful hand-over that went out instead.
+
+![Results: runs and scenario grid](docs/img/console-results.png)
+![Replay of a recorded conversation, with drafts the checks held back](docs/img/console-replay.png)
+
+It is a development console: localhost only, dev tokens, no login. Live
+chat needs the backend, Ollama and Weaviate. Without them, Results and
+Replay still work, and the page says why chat is off. Everything shown is
+built with `textContent`, so customer text and tool output can't inject
+markup.
+
+```bash
+uv run cx-backend --dev --as-of 2026-11-01T12:00:00+00:00 --freeze-time   # terminal 1
+uv run cx-web --now 2026-11-01T12:00:00+00:00                              # terminal 2
+```
+
 ## Development
 
 ```bash
 uv sync
-uv run pytest            # 128 tests; no model needed (a scripted model and a hashing
+uv run pytest            # 131 tests; no model needed (a scripted model and a hashing
                          # embedder stand in). CX_WEAVIATE_TEST=1 adds the Weaviate test.
 uv run ruff check . && uv run ruff format --check . && uv run mypy src tests
 ```
