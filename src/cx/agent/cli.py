@@ -13,6 +13,8 @@ import asyncio
 import json
 import os
 import sys
+from collections.abc import AsyncIterator
+from contextlib import AsyncExitStack, asynccontextmanager
 from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
@@ -49,14 +51,65 @@ def server_params() -> StdioServerParameters:
     return StdioServerParameters(command=sys.executable, args=["-m", "cx.mcp.cli"], env=env)
 
 
+def knowledge_params() -> StdioServerParameters:
+    keys = (
+        "CX_WEAVIATE_HOST",
+        "CX_WEAVIATE_PORT",
+        "CX_WEAVIATE_GRPC_PORT",
+        "CX_OLLAMA_URL",
+        "CX_RETRIEVAL_MODE",
+        "PATH",
+    )
+    env = {k: os.environ[k] for k in keys if k in os.environ}
+    return StdioServerParameters(
+        command=sys.executable, args=["-m", "cx.mcp.knowledge_server"], env=env
+    )
+
+
+@asynccontextmanager
+async def servers(args: argparse.Namespace) -> AsyncIterator[tuple[Client, Client | None]]:
+    """The support MCP server, and the knowledge server unless --no-knowledge."""
+    async with AsyncExitStack() as stack:
+        mcp = await stack.enter_async_context(Client(server_params()))
+        knowledge = None
+        if args.knowledge:
+            knowledge = await stack.enter_async_context(Client(knowledge_params()))
+        yield mcp, knowledge
+
+
+def conversation(
+    args: argparse.Namespace,
+    mcp: Client,
+    knowledge: Client | None,
+    llm: Any,
+    customer: str,
+    now: datetime,
+) -> Conversation:
+    return Conversation(
+        mcp,
+        llm,
+        customer,
+        now,
+        args.context,
+        args.max_steps,
+        knowledge=knowledge,
+        prompt=args.prompt,
+        auto_retrieve=args.auto_retrieve,
+    )
+
+
 async def run_scenarios(args: argparse.Namespace) -> None:
     now = datetime.fromisoformat(args.now) if args.now else datetime.now(UTC)
     llm = make_chat_model(args.model, args.context)
-    chosen = [s for s in SCENARIOS if not args.only or s.id in args.only]
+    chosen = [
+        s
+        for s in SCENARIOS
+        if (not args.only or s.id in args.only) and (args.knowledge or not s.needs_knowledge)
+    ]
     results: list[dict[str, Any]] = []
-    async with Client(server_params()) as mcp:
+    async with servers(args) as (mcp, knowledge):
         for s in chosen:
-            convo = Conversation(mcp, llm, s.customer, now, args.context, args.max_steps)
+            convo = conversation(args, mcp, knowledge, llm, s.customer, now)
             await convo.start(subject=s.id)
             turns = [await convo.send(m) for m in (s.message, *s.extra_turns)]
             await convo.close()
@@ -78,9 +131,16 @@ async def run_scenarios(args: argparse.Namespace) -> None:
                 }
             )
     passed = sum(not r["problems"] for r in results)
-    print(f"\n{passed}/{len(results)} passed ({args.model})")
+    print(f"\n{passed}/{len(results)} passed ({args.model}, knowledge={args.knowledge})")
     if args.out:
-        record = {"model": args.model, "as_of": now.isoformat(), "results": results}
+        record = {
+            "model": args.model,
+            "knowledge": args.knowledge,
+            "prompt": args.prompt or "procedures",
+            "auto_retrieve": args.auto_retrieve if args.knowledge else 0,
+            "as_of": now.isoformat(),
+            "results": results,
+        }
         text = json.dumps(record, default=str, indent=1) + "\n"
         await asyncio.to_thread(Path(args.out).write_text, text)
 
@@ -91,8 +151,8 @@ async def run(args: argparse.Namespace) -> None:
         return
     now = datetime.fromisoformat(args.now) if args.now else datetime.now(UTC)
     llm = make_chat_model(args.model, args.context)
-    async with Client(server_params()) as mcp:
-        convo = Conversation(mcp, llm, args.customer, now, args.context, args.max_steps)
+    async with servers(args) as (mcp, knowledge):
+        convo = conversation(args, mcp, knowledge, llm, args.customer, now)
         await convo.start()
         print(
             f"ticket {convo.ticket_id}, model {args.model}, tool definitions "
@@ -140,6 +200,24 @@ def main(argv: list[str] | None = None) -> None:
         s.add_argument("--max-steps", type=int, default=8)
         s.add_argument("--now", help="the backend's time, if it is frozen (--freeze-time)")
         s.add_argument("-q", "--quiet", action="store_true", help="hide tool calls and usage")
+        s.add_argument(
+            "--no-knowledge",
+            dest="knowledge",
+            action="store_false",
+            help="don't start the help-centre search (cx-mcp-knowledge)",
+        )
+        s.add_argument(
+            "--auto-retrieve",
+            type=int,
+            default=3,
+            metavar="K",
+            help="search the help centre with each customer message (0: off)",
+        )
+        s.add_argument(
+            "--prompt",
+            choices=["procedures", "rag"],
+            help="instructions (default: procedures; see docs/rag.md)",
+        )
         if name == "ask":
             s.add_argument("messages", nargs="+", help="customer messages, one turn each")
             s.add_argument("--json", action="store_true", help="also print turns as JSON")

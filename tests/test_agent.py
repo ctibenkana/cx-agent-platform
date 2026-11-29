@@ -215,7 +215,7 @@ async def test_reply_with_other_tools_is_sent_back(mcp: Client) -> None:
 async def test_memory_across_turns_and_trimming(mcp: Client) -> None:
     padding = "lorem ipsum " * 400  # ~1,200 tokens per customer message
     script = [reply(f"answer {i}") for i in range(6)]
-    convo, model = await conversation(mcp, script, context_tokens=6000)
+    convo, model = await conversation(mcp, script, context_tokens=8000)
     for i in range(6):
         await convo.send(f"question {i} {padding}")
     first, last = model.seen[1], model.seen[-1]
@@ -258,6 +258,13 @@ def test_reasoning_never_reaches_the_customer(text: str, message: str, outcome: 
         ("I've refunded the 2.50 EUR fee.", {"refund_fee"}, []),
         ("We've cancelled your withdrawal.", set(), ["cancelled a withdrawal"]),
         ("I've checked and escalated it.", set(), ["escalated the case"]),
+        # Present and future tense: the turn ends with the reply, so it must be done.
+        ("I'm sending a new verification link now.", set(), ["sent a verification link"]),
+        ("I'll escalate this to our security team.", set(), ["escalated the case"]),
+        ("I'll escalate this to our security team.", {"escalate_ticket"}, []),
+        ("I can escalate this for you if you'd like.", set(), []),
+        ("Would you like me to cancel it?", set(), []),
+        ("I'm sorry, only a specialist can reset two-factor sign-in.", set(), []),
         ("I've unlocked your account.", {"escalate_ticket"}, ["did something only a human can do"]),
         ("Your account has been unlocked!", set(), ["did something only a human can do"]),
         # Describing a state is not claiming an action.

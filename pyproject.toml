@@ -15,6 +15,7 @@ dependencies = [
     "pydantic>=2.14.3",
     "sqlalchemy[asyncio]>=2.1.8",
     "uvicorn>=0.54.0",
+    "weaviate-client>=4.24.1",
 ]
 
 [project.scripts]
@@ -22,6 +23,8 @@ cx-backend = "cx.backend.__main__:main"
 cx-mcp-support = "cx.mcp.cli:main"
 cx-mcp-analytics = "cx.mcp.analytics_server:main"
 cx-agent = "cx.agent.cli:main"
+cx-rag = "cx.rag.cli:main"
+cx-mcp-knowledge = "cx.mcp.knowledge_server:main"
 
 [build-system]
 requires = ["uv_build>=0.11,<0.12"]

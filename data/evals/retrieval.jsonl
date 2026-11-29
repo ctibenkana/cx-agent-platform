@@ -1,0 +1,36 @@
+{"q": "my withdrawal didn't go through but you still took a fee, do I get it back", "relevant": ["kb-fees#fees-on-failed-transactions", "kb-withdrawals#failed-withdrawals", "proc-refunds-approvals#fee-refunds"]}
+{"q": "how much do you charge to send money abroad to my bank", "relevant": ["kb-fees"]}
+{"q": "what's the charge for using my card in another currency", "relevant": ["kb-fees", "kb-card-payments#paying-abroad"]}
+{"q": "how many days until money I take out reaches my bank", "relevant": ["kb-withdrawals"]}
+{"q": "I changed my mind about taking money out, can I stop it", "relevant": ["kb-withdrawals#cancelling-a-withdrawal"]}
+{"q": "my money has been stuck for days and nobody says why", "relevant": ["kb-withdrawals#withdrawals-under-review", "proc-compliance-holds"]}
+{"q": "what should I tell a customer whose payout is held for review", "relevant": ["proc-compliance-holds", "kb-withdrawals#withdrawals-under-review"]}
+{"q": "there's a charge on my card I never made", "relevant": ["kb-card-disputes", "kb-card-disputes#if-you-didnt-make-the-payment"]}
+{"q": "ordered something online and it never showed up, can I get the card payment back", "relevant": ["kb-card-disputes"]}
+{"q": "how long does it take to sort out a chargeback", "relevant": ["kb-card-disputes#what-happens-next"]}
+{"q": "I bought something half a year ago and want to dispute it", "relevant": ["kb-card-disputes#older-than-120-days"]}
+{"q": "I typed the wrong wallet address for my ether, can you get it back", "relevant": ["kb-crypto-sends#sent-to-the-wrong-address", "kb-crypto-sends"]}
+{"q": "can a bitcoin transfer be undone", "relevant": ["kb-crypto-sends", "kb-card-disputes#crypto-is-different"]}
+{"q": "someone on telegram promised me double returns if I sent them coins", "relevant": ["kb-crypto-sends#sent-because-someone-told-you-to", "kb-scams", "kb-scams#if-you-think-youve-been-scammed"]}
+{"q": "a man claiming to be from my bank told me to move my savings", "relevant": ["kb-scams", "kb-scams#if-you-think-youve-been-scammed"]}
+{"q": "I see logins and payments that weren't me", "relevant": ["kb-account-security#if-you-see-activity-you-dont-recognise", "proc-escalation#suspected-account-takeover"]}
+{"q": "how do I get my account unfrozen", "relevant": ["kb-account-security#unlocking-your-account"]}
+{"q": "new phone, my authenticator codes are gone", "relevant": ["kb-account-security#lost-access-to-two-factor-sign-in"]}
+{"q": "will you ever ask me for my password", "relevant": ["kb-account-security#we-will-never-ask-for", "kb-scams"]}
+{"q": "the link to upload my passport expired", "relevant": ["kb-identity-verification#didnt-get-the-link-or-it-expired"]}
+{"q": "you rejected my ID, what now", "relevant": ["kb-identity-verification#verification-rejected"]}
+{"q": "why do I have to send a selfie", "relevant": ["kb-identity-verification"]}
+{"q": "my card keeps getting refused in shops", "relevant": ["kb-card-payments#why-a-card-payment-was-declined"]}
+{"q": "card got refused in Spain, does it work abroad", "relevant": ["kb-card-payments#paying-abroad", "kb-card-payments#why-a-card-payment-was-declined"]}
+{"q": "I lost my wallet with my card in it", "relevant": ["kb-card-payments#lost-or-stolen-card"]}
+{"q": "what's the most I can withdraw in a day", "relevant": ["kb-limits-tiers#limits"]}
+{"q": "is the premium plan worth it and what does it cost", "relevant": ["kb-limits-tiers#plus"]}
+{"q": "I'm moving to Canada, can I keep my account", "relevant": ["kb-limits-tiers#where-we-operate"]}
+{"q": "I sent money from my bank yesterday and it's not in my balance", "relevant": ["kb-deposits#a-deposit-hasnt-arrived"]}
+{"q": "can my mum transfer money into my account", "relevant": ["kb-deposits#bank-transfer"]}
+{"q": "can I top up with a card from another bank", "relevant": ["kb-deposits#card-top-ups"]}
+{"q": "is now a good time to buy bitcoin", "relevant": ["kb-buying-crypto#risks", "proc-tone-disclosure#advice"]}
+{"q": "where do I find my monthly statement pdf", "relevant": ["kb-statements#monthly-statements"]}
+{"q": "I need a letter proving my address for my landlord", "relevant": ["kb-statements#proof-of-address-or-account"]}
+{"q": "delete all the data you have on me", "relevant": ["kb-closing-account#your-personal-data"]}
+{"q": "can an AI agent give a goodwill gesture for our slow reply", "relevant": ["proc-refunds-approvals#goodwill-credits"]}

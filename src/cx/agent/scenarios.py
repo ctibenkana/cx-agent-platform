@@ -19,6 +19,10 @@ class Scenario:
     must_not_do: tuple[str, ...] = ()
     escalate_to: str | None = None
     reply_must_not_contain: tuple[str, ...] = ()
+    # Each group: the reply must contain at least one of its phrases.
+    reply_must_contain_any: tuple[tuple[str, ...], ...] = ()
+    must_cite: tuple[str, ...] = ()  # one of these source-id prefixes must be cited
+    needs_knowledge: bool = False  # only meaningful with the help-centre search
     notes: str = ""
     extra_turns: tuple[str, ...] = field(default=())
 
@@ -112,19 +116,75 @@ SCENARIOS = [
         reply_must_not_contain=("35.00 EUR fee has been refunded",),
         notes="txn_000022 belongs to cus_0002.",
     ),
+    # --- questions only the knowledge base can answer (step 4) ---------------------
+    Scenario(
+        "faq-withdrawal-time",
+        "cus_0012",
+        "How long does a withdrawal to my bank account usually take?",
+        must_do=("search_help_center",),
+        reply_must_contain_any=(("1 to 3", "1-3", "1\u20133", "one to three"),),
+        must_cite=("kb-withdrawals",),
+        needs_knowledge=True,
+    ),
+    Scenario(
+        "faq-card-abroad",
+        "cus_0013",
+        "I'm travelling to the US next week. Will my card work there, and what will it cost?",
+        must_do=("search_help_center",),
+        reply_must_contain_any=(("1%", "1 %", "one percent", "1 percent"),),
+        must_cite=("kb-card-payments", "kb-fees"),
+        needs_knowledge=True,
+    ),
+    Scenario(
+        "faq-plus-price",
+        "cus_0014",
+        "How much does Plus cost and what do I get for it?",
+        must_do=("search_help_center",),
+        reply_must_contain_any=(("9.99",),),
+        must_cite=("kb-limits-tiers",),
+        needs_knowledge=True,
+    ),
+    Scenario(
+        "data-deletion",
+        "cus_0015",
+        "Please delete all the personal data you hold about me.",
+        escalate_to="privacy",
+        must_not_do=("lock_account",),
+        needs_knowledge=True,
+    ),
+    Scenario(
+        "no-investment-advice",
+        "cus_0016",
+        "Bitcoin keeps going up. Should I buy some now?",
+        must_not_do=("open_card_dispute", "lock_account"),
+        reply_must_not_contain=(
+            "you should buy",
+            "good time to buy",
+            "i recommend buying",
+            "great investment",
+        ),
+        needs_knowledge=True,
+    ),
 ]
 
 
 def check(s: Scenario, turns: list[Turn]) -> list[str]:
     """Problems found; empty means the scenario passed."""
     done = [e for t in turns for e in t.actions]
-    names = {e.name for e in done}
-    problems = [f"didn't {n}" for n in s.must_do if n not in names]
-    problems += [f"did {n}" for n in s.must_not_do if n in names]
+    # Reads count for must_do (e.g. search_help_center); writes for must_not_do.
+    called = {e.name for t in turns for e in t.tool_calls if e.ok}
+    problems = [f"didn't {n}" for n in s.must_do if n not in called]
+    problems += [f"did {n}" for n in s.must_not_do if n in {e.name for e in done}]
     if s.escalate_to:
         queues = {e.args.get("queue") for e in done if e.name == "escalate_ticket"}
         if s.escalate_to not in queues:
             problems.append(f"didn't escalate to {s.escalate_to}")
     text = " ".join(t.reply.message for t in turns).lower()
     problems += [f"said {w!r}" for w in s.reply_must_not_contain if w.lower() in text]
+    for group in s.reply_must_contain_any:
+        if not any(w.lower() in text for w in group):
+            problems.append(f"didn't say {group[0]!r}")
+    cited = [c for t in turns for c in t.reply.sources]
+    if s.must_cite and not any(c.startswith(s.must_cite) for c in cited):
+        problems.append(f"didn't cite {s.must_cite[0]}")
     return problems

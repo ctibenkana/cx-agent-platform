@@ -14,6 +14,22 @@ jobs:
   test:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    services:
+      # For the Weaviate integration tests (tests/test_rag.py). Same digest as compose.yaml.
+      weaviate:
+        image: cr.weaviate.io/semitechnologies/weaviate@sha256:fe848a3830c8a96fc598c903e39bbaa84a84553e30362663c313643a0febe32a
+        ports:
+          - 8090:8080
+          - 50051:50051
+        env:
+          AUTHENTICATION_ANONYMOUS_ACCESS_ENABLED: "true"
+          PERSISTENCE_DATA_PATH: /var/lib/weaviate
+          DEFAULT_VECTORIZER_MODULE: none
+          CLUSTER_HOSTNAME: node1
+          DISABLE_TELEMETRY: "true"
+        options: >-
+          --health-cmd "wget -q -O- http://localhost:8080/v1/.well-known/ready"
+          --health-interval 5s --health-timeout 3s --health-retries 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -27,5 +43,7 @@ jobs:
         run: uv run ruff check .
       - name: Types
         run: uv run mypy src tests
-      - name: Tests
+      - name: Tests (with Weaviate)
         run: uv run pytest -q
+        env:
+          CX_WEAVIATE_TEST: "1"

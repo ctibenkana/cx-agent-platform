@@ -1,0 +1,32 @@
+# Local services. `docker compose up -d weaviate`
+services:
+  weaviate:
+    # 1.40.5, pinned by digest (released 2026-11-10).
+    image: cr.weaviate.io/semitechnologies/weaviate@sha256:fe848a3830c8a96fc598c903e39bbaa84a84553e30362663c313643a0febe32a
+    command: ["--host", "0.0.0.0", "--port", "8080", "--scheme", "http"]
+    ports:
+      # Localhost only: anonymous access is enabled for development.
+      - "127.0.0.1:8090:8080"
+      - "127.0.0.1:50051:50051"
+    environment:
+      AUTHENTICATION_ANONYMOUS_ACCESS_ENABLED: "true"
+      PERSISTENCE_DATA_PATH: /var/lib/weaviate
+      DEFAULT_VECTORIZER_MODULE: none # vectors come from our own embedder
+      ENABLE_MODULES: ""
+      CLUSTER_HOSTNAME: node1
+      DISABLE_TELEMETRY: "true"
+      LIMIT_RESOURCES: "true"
+      GOMEMLIMIT: 800MiB
+      QUERY_DEFAULTS_LIMIT: "25"
+    volumes:
+      - weaviate-data:/var/lib/weaviate
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O-", "http://localhost:8080/v1/.well-known/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+volumes:
+  weaviate-data:

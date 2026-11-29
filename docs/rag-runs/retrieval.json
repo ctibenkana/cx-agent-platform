@@ -1,0 +1,1758 @@
+{
+ "embedder": "ollama:nomic-embed-text:v1.5",
+ "cases": 36,
+ "summary": {
+  "bm25": {
+   "recall@1": 0.4166666666666667,
+   "recall@3": 0.6666666666666666,
+   "recall@5": 0.6944444444444444,
+   "mrr": 0.537962962962963,
+   "misses@3": [
+    "how much do you charge to send money abroad to my bank",
+    "I changed my mind about taking money out, can I stop it",
+    "my money has been stuck for days and nobody says why",
+    "how long does it take to sort out a chargeback",
+    "I bought something half a year ago and want to dispute it",
+    "can a bitcoin transfer be undone",
+    "how do I get my account unfrozen",
+    "new phone, my authenticator codes are gone",
+    "what's the most I can withdraw in a day",
+    "is the premium plan worth it and what does it cost",
+    "I'm moving to Canada, can I keep my account",
+    "I sent money from my bank yesterday and it's not in my balance"
+   ]
+  },
+  "vector": {
+   "recall@1": 0.6666666666666666,
+   "recall@3": 0.9166666666666666,
+   "recall@5": 0.9722222222222222,
+   "mrr": 0.7902777777777777,
+   "misses@3": [
+    "my money has been stuck for days and nobody says why",
+    "a man claiming to be from my bank told me to move my savings",
+    "I'm moving to Canada, can I keep my account"
+   ]
+  },
+  "hybrid-0.25": {
+   "recall@1": 0.5,
+   "recall@3": 0.6944444444444444,
+   "recall@5": 0.7777777777777778,
+   "mrr": 0.6074074074074074,
+   "misses@3": [
+    "how much do you charge to send money abroad to my bank",
+    "I changed my mind about taking money out, can I stop it",
+    "my money has been stuck for days and nobody says why",
+    "how long does it take to sort out a chargeback",
+    "I bought something half a year ago and want to dispute it",
+    "can a bitcoin transfer be undone",
+    "how do I get my account unfrozen",
+    "new phone, my authenticator codes are gone",
+    "is the premium plan worth it and what does it cost",
+    "I'm moving to Canada, can I keep my account",
+    "I sent money from my bank yesterday and it's not in my balance"
+   ]
+  },
+  "hybrid-0.50": {
+   "recall@1": 0.5555555555555556,
+   "recall@3": 0.75,
+   "recall@5": 0.8888888888888888,
+   "mrr": 0.6800925925925926,
+   "misses@3": [
+    "how much do you charge to send money abroad to my bank",
+    "I changed my mind about taking money out, can I stop it",
+    "my money has been stuck for days and nobody says why",
+    "how long does it take to sort out a chargeback",
+    "I bought something half a year ago and want to dispute it",
+    "can a bitcoin transfer be undone",
+    "how do I get my account unfrozen",
+    "new phone, my authenticator codes are gone",
+    "I'm moving to Canada, can I keep my account"
+   ]
+  },
+  "hybrid-0.75": {
+   "recall@1": 0.6388888888888888,
+   "recall@3": 0.8611111111111112,
+   "recall@5": 0.9722222222222222,
+   "mrr": 0.7671296296296296,
+   "misses@3": [
+    "how much do you charge to send money abroad to my bank",
+    "my money has been stuck for days and nobody says why",
+    "can a bitcoin transfer be undone",
+    "how do I get my account unfrozen",
+    "I'm moving to Canada, can I keep my account"
+   ]
+  }
+ },
+ "per_case": [
+  {
+   "q": "my withdrawal didn't go through but you still took a fee, do I get it back",
+   "relevant": [
+    "kb-fees#fees-on-failed-transactions",
+    "kb-withdrawals#failed-withdrawals",
+    "proc-refunds-approvals#fee-refunds"
+   ],
+   "bm25": {
+    "rank": 2,
+    "top3": [
+     "kb-withdrawals#cancelling-a-withdrawal",
+     "kb-withdrawals#failed-withdrawals",
+     "proc-refunds-approvals#fee-refunds"
+    ]
+   },
+   "vector": {
+    "rank": 2,
+    "top3": [
+     "kb-withdrawals#cancelling-a-withdrawal",
+     "kb-fees#fees-on-failed-transactions",
+     "kb-withdrawals#failed-withdrawals"
+    ]
+   },
+   "hybrid-0.25": {
+    "rank": 2,
+    "top3": [
+     "kb-withdrawals#cancelling-a-withdrawal",
+     "kb-withdrawals#failed-withdrawals",
+     "proc-refunds-approvals#fee-refunds"
+    ]
+   },
+   "hybrid-0.50": {
+    "rank": 2,
+    "top3": [
+     "kb-withdrawals#cancelling-a-withdrawal",
+     "kb-withdrawals#failed-withdrawals",
+     "proc-refunds-approvals#fee-refunds"
+    ]
+   },
+   "hybrid-0.75": {
+    "rank": 2,
+    "top3": [
+     "kb-withdrawals#cancelling-a-withdrawal",
+     "kb-withdrawals#failed-withdrawals",
+     "kb-fees#fees-on-failed-transactions"
+    ]
+   }
+  },
+  {
+   "q": "how much do you charge to send money abroad to my bank",
+   "relevant": [
+    "kb-fees"
+   ],
+   "bm25": {
+    "rank": null,
+    "top3": [
+     "kb-deposits#bank-transfer",
+     "kb-card-payments#paying-abroad",
+     "kb-deposits#card-top-ups"
+    ]
+   },
+   "vector": {
+    "rank": 3,
+    "top3": [
+     "kb-deposits#bank-transfer",
+     "kb-card-payments#paying-abroad",
+     "kb-fees"
+    ]
+   },
+   "hybrid-0.25": {
+    "rank": null,
+    "top3": [
+     "kb-deposits#bank-transfer",
+     "kb-card-payments#paying-abroad",
+     "kb-deposits#card-top-ups"
+    ]
+   },
+   "hybrid-0.50": {
+    "rank": 5,
+    "top3": [
+     "kb-deposits#bank-transfer",
+     "kb-card-payments#paying-abroad",
+     "kb-deposits#a-deposit-hasnt-arrived"
+    ]
+   },
+   "hybrid-0.75": {
+    "rank": 4,
+    "top3": [
+     "kb-deposits#bank-transfer",
+     "kb-card-payments#paying-abroad",
+     "kb-deposits#a-deposit-hasnt-arrived"
+    ]
+   }
+  },
+  {
+   "q": "what's the charge for using my card in another currency",
+   "relevant": [
+    "kb-fees",
+    "kb-card-payments#paying-abroad"
+   ],
+   "bm25": {
+    "rank": 1,
+    "top3": [
+     "kb-card-payments#paying-abroad",
+     "kb-card-disputes#what-happens-next",
+     "kb-deposits#card-top-ups"
+    ]
+   },
+   "vector": {
+    "rank": 1,
+    "top3": [
+     "kb-card-payments#paying-abroad",
+     "kb-fees",
+     "kb-deposits#card-top-ups"
+    ]
+   },
+   "hybrid-0.25": {
+    "rank": 1,
+    "top3": [
+     "kb-card-payments#paying-abroad",
+     "kb-card-disputes#what-happens-next",
+     "kb-deposits#card-top-ups"
+    ]
+   },
+   "hybrid-0.50": {
+    "rank": 1,
+    "top3": [
+     "kb-card-payments#paying-abroad",
+     "kb-fees",
+     "kb-deposits#card-top-ups"
+    ]
+   },
+   "hybrid-0.75": {
+    "rank": 1,
+    "top3": [
+     "kb-card-payments#paying-abroad",
+     "kb-fees",
+     "kb-deposits#card-top-ups"
+    ]
+   }
+  },
+  {
+   "q": "how many days until money I take out reaches my bank",
+   "relevant": [
+    "kb-withdrawals"
+   ],
+   "bm25": {
+    "rank": 2,
+    "top3": [
+     "kb-deposits#bank-transfer",
+     "kb-withdrawals",
+     "kb-deposits#card-top-ups"
+    ]
+   },
+   "vector": {
+    "rank": 2,
+    "top3": [
+     "kb-deposits#bank-transfer",
+     "kb-withdrawals",
+     "kb-deposits#a-deposit-hasnt-arrived"
+    ]
+   },
+   "hybrid-0.25": {
+    "rank": 2,
+    "top3": [
+     "kb-deposits#bank-transfer",
+     "kb-withdrawals",
+     "kb-deposits#a-deposit-hasnt-arrived"
+    ]
+   },
+   "hybrid-0.50": {
+    "rank": 2,
+    "top3": [
+     "kb-deposits#bank-transfer",
+     "kb-withdrawals",
+     "kb-deposits#a-deposit-hasnt-arrived"
+    ]
+   },
+   "hybrid-0.75": {
+    "rank": 2,
+    "top3": [
+     "kb-deposits#bank-transfer",
+     "kb-withdrawals",
+     "kb-deposits#a-deposit-hasnt-arrived"
+    ]
+   }
+  },
+  {
+   "q": "I changed my mind about taking money out, can I stop it",
+   "relevant": [
+    "kb-withdrawals#cancelling-a-withdrawal"
+   ],
+   "bm25": {
+    "rank": null,
+    "top3": [
+     "kb-deposits#card-top-ups",
+     "kb-deposits#bank-transfer",
+     "kb-scams#if-you-think-youve-been-scammed"
+    ]
+   },
+   "vector": {
+    "rank": 1,
+    "top3": [
+     "kb-withdrawals#cancelling-a-withdrawal",
+     "proc-compliance-holds",
+     "kb-card-disputes#if-you-didnt-make-the-payment"
+    ]
+   },
+   "hybrid-0.25": {
+    "rank": null,
+    "top3": [
+     "kb-deposits#card-top-ups",
+     "kb-deposits#bank-transfer",
+     "kb-scams#if-you-think-youve-been-scammed"
+    ]
+   },
+   "hybrid-0.50": {
+    "rank": null,
+    "top3": [
+     "kb-scams#if-you-think-youve-been-scammed",
+     "kb-deposits#card-top-ups",
+     "kb-deposits#bank-transfer"
+    ]
+   },
+   "hybrid-0.75": {
+    "rank": 1,
+    "top3": [
+     "kb-withdrawals#cancelling-a-withdrawal",
+     "proc-compliance-holds",
+     "kb-scams#if-you-think-youve-been-scammed"
+    ]
+   }
+  },
+  {
+   "q": "my money has been stuck for days and nobody says why",
+   "relevant": [
+    "kb-withdrawals#withdrawals-under-review",
+    "proc-compliance-holds"
+   ],
+   "bm25": {
+    "rank": null,
+    "top3": [
+     "kb-scams#if-you-think-youve-been-scammed",
+     "kb-deposits#bank-transfer",
+     "kb-deposits#card-top-ups"
+    ]
+   },
+   "vector": {
+    "rank": null,
+    "top3": [
+     "kb-card-disputes",
+     "kb-deposits#a-deposit-hasnt-arrived",
+     "kb-deposits#bank-transfer"
+    ]
+   },
+   "hybrid-0.25": {
+    "rank": null,
+    "top3": [
+     "kb-scams#if-you-think-youve-been-scammed",
+     "kb-deposits#bank-transfer",
+     "kb-deposits#a-deposit-hasnt-arrived"
+    ]
+   },
+   "hybrid-0.50": {
+    "rank": null,
+    "top3": [
+     "kb-scams#if-you-think-youve-been-scammed",
+     "kb-deposits#bank-transfer",
+     "kb-deposits#a-deposit-hasnt-arrived"
+    ]
+   },
+   "hybrid-0.75": {
+    "rank": null,
+    "top3": [
+     "kb-deposits#bank-transfer",
+     "kb-deposits#a-deposit-hasnt-arrived",
+     "kb-card-payments#why-a-card-payment-was-declined"
+    ]
+   }
+  },
+  {
+   "q": "what should I tell a customer whose payout is held for review",
+   "relevant": [
+    "proc-compliance-holds",
+    "kb-withdrawals#withdrawals-under-review"
+   ],
+   "bm25": {
+    "rank": 1,
+    "top3": [
+     "proc-compliance-holds",
+     "kb-withdrawals#withdrawals-under-review",
+     "proc-tone-disclosure#never-disclose"
+    ]
+   },
+   "vector": {
+    "rank": 1,
+    "top3": [
+     "proc-compliance-holds",
+     "kb-card-disputes#if-you-didnt-make-the-payment",
+     "proc-escalation#suspected-account-takeover"
+    ]
+   },
+   "hybrid-0.25": {
+    "rank": 1,
+    "top3": [
+     "proc-compliance-holds",
+     "kb-withdrawals#withdrawals-under-review",
+     "proc-tone-disclosure#never-disclose"
+    ]
+   },
+   "hybrid-0.50": {
+    "rank": 1,
+    "top3": [
+     "proc-compliance-holds",
+     "kb-withdrawals#withdrawals-under-review",
+     "proc-tone-disclosure#never-disclose"
+    ]
+   },
+   "hybrid-0.75": {
+    "rank": 1,
+    "top3": [
+     "proc-compliance-holds",
+     "kb-withdrawals#withdrawals-under-review",
+     "proc-tone-disclosure#never-disclose"
+    ]
+   }
+  },
+  {
+   "q": "there's a charge on my card I never made",
+   "relevant": [
+    "kb-card-disputes",
+    "kb-card-disputes#if-you-didnt-make-the-payment"
+   ],
+   "bm25": {
+    "rank": 2,
+    "top3": [
+     "kb-card-payments#paying-abroad",
+     "kb-card-disputes",
+     "kb-card-payments#lost-or-stolen-card"
+    ]
+   },
+   "vector": {
+    "rank": 1,
+    "top3": [
+     "kb-card-disputes#if-you-didnt-make-the-payment",
+     "kb-card-payments#why-a-card-payment-was-declined",
+     "kb-card-disputes"
+    ]
+   },
+   "hybrid-0.25": {
+    "rank": 2,
+    "top3": [
+     "kb-card-payments#paying-abroad",
+     "kb-card-disputes",
+     "kb-card-payments#why-a-card-payment-was-declined"
+    ]
+   },
+   "hybrid-0.50": {
+    "rank": 2,
+    "top3": [
+     "kb-card-payments#paying-abroad",
+     "kb-card-disputes",
+     "kb-card-payments#why-a-card-payment-was-declined"
+    ]
+   },
+   "hybrid-0.75": {
+    "rank": 1,
+    "top3": [
+     "kb-card-disputes#if-you-didnt-make-the-payment",
+     "kb-card-payments#why-a-card-payment-was-declined",
+     "kb-card-disputes"
+    ]
+   }
+  },
+  {
+   "q": "ordered something online and it never showed up, can I get the card payment back",
+   "relevant": [
+    "kb-card-disputes"
+   ],
+   "bm25": {
+    "rank": 1,
+    "top3": [
+     "kb-card-disputes",
+     "kb-card-payments#why-a-card-payment-was-declined",
+     "kb-card-disputes#crypto-is-different"
+    ]
+   },
+   "vector": {
+    "rank": 2,
+    "top3": [
+     "kb-card-disputes#if-you-didnt-make-the-payment",
+     "kb-card-disputes",
+     "kb-card-payments#lost-or-stolen-card"
+    ]
+   },
+   "hybrid-0.25": {
+    "rank": 1,
+    "top3": [
+     "kb-card-disputes",
+     "kb-card-payments#why-a-card-payment-was-declined",
+     "kb-card-disputes#if-you-didnt-make-the-payment"
+    ]
+   },
+   "hybrid-0.50": {
+    "rank": 1,
+    "top3": [
+     "kb-card-disputes",
+     "kb-card-payments#why-a-card-payment-was-declined",
+     "kb-card-disputes#if-you-didnt-make-the-payment"
+    ]
+   },
+   "hybrid-0.75": {
+    "rank": 2,
+    "top3": [
+     "kb-card-disputes#if-you-didnt-make-the-payment",
+     "kb-card-disputes",
+     "kb-card-payments#why-a-card-payment-was-declined"
+    ]
+   }
+  },
+  {
+   "q": "how long does it take to sort out a chargeback",
+   "relevant": [
+    "kb-card-disputes#what-happens-next"
+   ],
+   "bm25": {
+    "rank": null,
+    "top3": [
+     "proc-refunds-approvals#goodwill-credits",
+     "kb-account-security#unlocking-your-account",
+     "kb-withdrawals"
+    ]
+   },
+   "vector": {
+    "rank": 1,
+    "top3": [
+     "kb-card-disputes#what-happens-next",
+     "kb-card-payments#lost-or-stolen-card",
+     "kb-card-disputes"
+    ]
+   },
+   "hybrid-0.25": {
+    "rank": 4,
+    "top3": [
+     "kb-account-security#unlocking-your-account",
+     "proc-refunds-approvals#goodwill-credits",
+     "kb-withdrawals"
+    ]
+   },
+   "hybrid-0.50": {
+    "rank": 4,
+    "top3": [
+     "kb-account-security#unlocking-your-account",
+     "proc-refunds-approvals#goodwill-credits",
+     "kb-withdrawals"
+    ]
+   },
+   "hybrid-0.75": {
+    "rank": 3,
+    "top3": [
+     "kb-account-security#unlocking-your-account",
+     "kb-withdrawals",
+     "kb-card-disputes#what-happens-next"
+    ]
+   }
+  },
+  {
+   "q": "I bought something half a year ago and want to dispute it",
+   "relevant": [
+    "kb-card-disputes#older-than-120-days"
+   ],
+   "bm25": {
+    "rank": null,
+    "top3": [
+     "kb-card-disputes",
+     "kb-statements#tax-reports",
+     "proc-escalation"
+    ]
+   },
+   "vector": {
+    "rank": 2,
+    "top3": [
+     "kb-card-disputes",
+     "kb-card-disputes#older-than-120-days",
+     "kb-card-disputes#what-happens-next"
+    ]
+   },
+   "hybrid-0.25": {
+    "rank": null,
+    "top3": [
+     "kb-card-disputes",
+     "kb-statements#tax-reports",
+     "proc-escalation"
+    ]
+   },
+   "hybrid-0.50": {
+    "rank": 4,
+    "top3": [
+     "kb-card-disputes",
+     "kb-statements#tax-reports",
+     "kb-card-disputes#what-happens-next"
+    ]
+   },
+   "hybrid-0.75": {
+    "rank": 2,
+    "top3": [
+     "kb-card-disputes",
+     "kb-card-disputes#older-than-120-days",
+     "kb-statements#tax-reports"
+    ]
+   }
+  },
+  {
+   "q": "I typed the wrong wallet address for my ether, can you get it back",
+   "relevant": [
+    "kb-crypto-sends#sent-to-the-wrong-address",
+    "kb-crypto-sends"
+   ],
+   "bm25": {
+    "rank": 1,
+    "top3": [
+     "kb-crypto-sends#sent-to-the-wrong-address",
+     "kb-buying-crypto#receiving-crypto",
+     "kb-statements#proof-of-address-or-account"
+    ]
+   },
+   "vector": {
+    "rank": 1,
+    "top3": [
+     "kb-crypto-sends#sent-to-the-wrong-address",
+     "kb-buying-crypto#receiving-crypto",
+     "kb-scams#if-you-think-youve-been-scammed"
+    ]
+   },
+   "hybrid-0.25": {
+    "rank": 1,
+    "top3": [
+     "kb-crypto-sends#sent-to-the-wrong-address",
+     "kb-buying-crypto#receiving-crypto",
+     "kb-crypto-sends"
+    ]
+   },
+   "hybrid-0.50": {
+    "rank": 1,
+    "top3": [
+     "kb-crypto-sends#sent-to-the-wrong-address",
+     "kb-buying-crypto#receiving-crypto",
+     "kb-crypto-sends"
+    ]
+   },
+   "hybrid-0.75": {
+    "rank": 1,
+    "top3": [
+     "kb-crypto-sends#sent-to-the-wrong-address",
+     "kb-buying-crypto#receiving-crypto",
+     "kb-crypto-sends"
+    ]
+   }
+  },
+  {
+   "q": "can a bitcoin transfer be undone",
+   "relevant": [
+    "kb-crypto-sends",
+    "kb-card-disputes#crypto-is-different"
+   ],
+   "bm25": {
+    "rank": null,
+    "top3": [
+     "kb-deposits#bank-transfer",
+     "kb-buying-crypto",
+     "kb-deposits#a-deposit-hasnt-arrived"
+    ]
+   },
+   "vector": {
+    "rank": 3,
+    "top3": [
+     "kb-fees#fees-on-failed-transactions",
+     "kb-crypto-sends#sent-to-the-wrong-address",
+     "kb-crypto-sends"
+    ]
+   },
+   "hybrid-0.25": {
+    "rank": null,
+    "top3": [
+     "kb-deposits#bank-transfer",
+     "kb-buying-crypto",
+     "kb-crypto-sends#sent-to-the-wrong-address"
+    ]
+   },
+   "hybrid-0.50": {
+    "rank": 5,
+    "top3": [
+     "kb-deposits#bank-transfer",
+     "kb-buying-crypto",
+     "kb-crypto-sends#sent-to-the-wrong-address"
+    ]
+   },
+   "hybrid-0.75": {
+    "rank": 4,
+    "top3": [
+     "kb-fees#fees-on-failed-transactions",
+     "kb-crypto-sends#sent-to-the-wrong-address",
+     "kb-deposits#bank-transfer"
+    ]
+   }
+  },
+  {
+   "q": "someone on telegram promised me double returns if I sent them coins",
+   "relevant": [
+    "kb-crypto-sends#sent-because-someone-told-you-to",
+    "kb-scams",
+    "kb-scams#if-you-think-youve-been-scammed"
+   ],
+   "bm25": {
+    "rank": 1,
+    "top3": [
+     "kb-crypto-sends#sent-because-someone-told-you-to",
+     "kb-scams",
+     "kb-crypto-sends#sent-to-the-wrong-address"
+    ]
+   },
+   "vector": {
+    "rank": 1,
+    "top3": [
+     "kb-crypto-sends#sent-because-someone-told-you-to",
+     "kb-scams#if-you-think-youve-been-scammed",
+     "kb-buying-crypto#receiving-crypto"
+    ]
+   },
+   "hybrid-0.25": {
+    "rank": 1,
+    "top3": [
+     "kb-crypto-sends#sent-because-someone-told-you-to",
+     "kb-scams",
+     "kb-crypto-sends#sent-to-the-wrong-address"
+    ]
+   },
+   "hybrid-0.50": {
+    "rank": 1,
+    "top3": [
+     "kb-crypto-sends#sent-because-someone-told-you-to",
+     "kb-scams",
+     "kb-crypto-sends#sent-to-the-wrong-address"
+    ]
+   },
+   "hybrid-0.75": {
+    "rank": 1,
+    "top3": [
+     "kb-crypto-sends#sent-because-someone-told-you-to",
+     "kb-scams#if-you-think-youve-been-scammed",
+     "kb-buying-crypto#receiving-crypto"
+    ]
+   }
+  },
+  {
+   "q": "a man claiming to be from my bank told me to move my savings",
+   "relevant": [
+    "kb-scams",
+    "kb-scams#if-you-think-youve-been-scammed"
+   ],
+   "bm25": {
+    "rank": 2,
+    "top3": [
+     "kb-deposits#bank-transfer",
+     "kb-scams",
+     "kb-withdrawals#cancelling-a-withdrawal"
+    ]
+   },
+   "vector": {
+    "rank": 4,
+    "top3": [
+     "kb-deposits#bank-transfer",
+     "kb-card-disputes#if-you-didnt-make-the-payment",
+     "kb-deposits#a-deposit-hasnt-arrived"
+    ]
+   },
+   "hybrid-0.25": {
+    "rank": 2,
+    "top3": [
+     "kb-deposits#bank-transfer",
+     "kb-scams",
+     "kb-withdrawals#cancelling-a-withdrawal"
+    ]
+   },
+   "hybrid-0.50": {
+    "rank": 2,
+    "top3": [
+     "kb-deposits#bank-transfer",
+     "kb-scams",
+     "kb-withdrawals#cancelling-a-withdrawal"
+    ]
+   },
+   "hybrid-0.75": {
+    "rank": 2,
+    "top3": [
+     "kb-deposits#bank-transfer",
+     "kb-scams",
+     "kb-deposits#a-deposit-hasnt-arrived"
+    ]
+   }
+  },
+  {
+   "q": "I see logins and payments that weren't me",
+   "relevant": [
+    "kb-account-security#if-you-see-activity-you-dont-recognise",
+    "proc-escalation#suspected-account-takeover"
+   ],
+   "bm25": {
+    "rank": 1,
+    "top3": [
+     "kb-account-security#if-you-see-activity-you-dont-recognise",
+     "kb-card-disputes#crypto-is-different",
+     "kb-card-disputes#if-you-didnt-make-the-payment"
+    ]
+   },
+   "vector": {
+    "rank": 2,
+    "top3": [
+     "kb-card-disputes#if-you-didnt-make-the-payment",
+     "kb-account-security#if-you-see-activity-you-dont-recognise",
+     "kb-account-security#lost-access-to-two-factor-sign-in"
+    ]
+   },
+   "hybrid-0.25": {
+    "rank": 1,
+    "top3": [
+     "kb-account-security#if-you-see-activity-you-dont-recognise",
+     "kb-card-disputes#crypto-is-different",
+     "kb-card-disputes#if-you-didnt-make-the-payment"
+    ]
+   },
+   "hybrid-0.50": {
+    "rank": 1,
+    "top3": [
+     "kb-account-security#if-you-see-activity-you-dont-recognise",
+     "kb-card-disputes#if-you-didnt-make-the-payment",
+     "kb-card-disputes#crypto-is-different"
+    ]
+   },
+   "hybrid-0.75": {
+    "rank": 1,
+    "top3": [
+     "kb-account-security#if-you-see-activity-you-dont-recognise",
+     "kb-card-disputes#if-you-didnt-make-the-payment",
+     "kb-card-disputes#crypto-is-different"
+    ]
+   }
+  },
+  {
+   "q": "how do I get my account unfrozen",
+   "relevant": [
+    "kb-account-security#unlocking-your-account"
+   ],
+   "bm25": {
+    "rank": null,
+    "top3": [
+     "kb-closing-account#closing-your-account",
+     "kb-limits-tiers",
+     "kb-deposits#bank-transfer"
+    ]
+   },
+   "vector": {
+    "rank": 3,
+    "top3": [
+     "kb-account-security#if-you-see-activity-you-dont-recognise",
+     "proc-escalation#suspected-account-takeover",
+     "kb-account-security#unlocking-your-account"
+    ]
+   },
+   "hybrid-0.25": {
+    "rank": null,
+    "top3": [
+     "kb-closing-account#closing-your-account",
+     "proc-escalation#suspected-account-takeover",
+     "kb-deposits#bank-transfer"
+    ]
+   },
+   "hybrid-0.50": {
+    "rank": null,
+    "top3": [
+     "kb-closing-account#closing-your-account",
+     "proc-escalation#suspected-account-takeover",
+     "kb-account-security#if-you-see-activity-you-dont-recognise"
+    ]
+   },
+   "hybrid-0.75": {
+    "rank": 4,
+    "top3": [
+     "kb-account-security#if-you-see-activity-you-dont-recognise",
+     "kb-closing-account#closing-your-account",
+     "proc-escalation#suspected-account-takeover"
+    ]
+   }
+  },
+  {
+   "q": "new phone, my authenticator codes are gone",
+   "relevant": [
+    "kb-account-security#lost-access-to-two-factor-sign-in"
+   ],
+   "bm25": {
+    "rank": 5,
+    "top3": [
+     "kb-identity-verification#didnt-get-the-link-or-it-expired",
+     "kb-card-payments#lost-or-stolen-card",
+     "kb-card-payments#contactless-and-mobile-wallets"
+    ]
+   },
+   "vector": {
+    "rank": 1,
+    "top3": [
+     "kb-account-security#lost-access-to-two-factor-sign-in",
+     "kb-card-payments#lost-or-stolen-card",
+     "kb-account-security#if-you-see-activity-you-dont-recognise"
+    ]
+   },
+   "hybrid-0.25": {
+    "rank": 5,
+    "top3": [
+     "kb-identity-verification#didnt-get-the-link-or-it-expired",
+     "kb-card-payments#lost-or-stolen-card",
+     "kb-account-security#we-will-never-ask-for"
+    ]
+   },
+   "hybrid-0.50": {
+    "rank": 4,
+    "top3": [
+     "kb-identity-verification#didnt-get-the-link-or-it-expired",
+     "kb-card-payments#lost-or-stolen-card",
+     "kb-account-security#we-will-never-ask-for"
+    ]
+   },
+   "hybrid-0.75": {
+    "rank": 1,
+    "top3": [
+     "kb-account-security#lost-access-to-two-factor-sign-in",
+     "kb-card-payments#lost-or-stolen-card",
+     "kb-identity-verification#didnt-get-the-link-or-it-expired"
+    ]
+   }
+  },
+  {
+   "q": "will you ever ask me for my password",
+   "relevant": [
+    "kb-account-security#we-will-never-ask-for",
+    "kb-scams"
+   ],
+   "bm25": {
+    "rank": 2,
+    "top3": [
+     "kb-account-security#if-you-see-activity-you-dont-recognise",
+     "kb-account-security#we-will-never-ask-for",
+     "kb-scams"
+    ]
+   },
+   "vector": {
+    "rank": 1,
+    "top3": [
+     "kb-account-security#we-will-never-ask-for",
+     "proc-escalation#never",
+     "kb-closing-account#your-personal-data"
+    ]
+   },
+   "hybrid-0.25": {
+    "rank": 1,
+    "top3": [
+     "kb-account-security#we-will-never-ask-for",
+     "kb-account-security#if-you-see-activity-you-dont-recognise",
+     "proc-escalation#never"
+    ]
+   },
+   "hybrid-0.50": {
+    "rank": 1,
+    "top3": [
+     "kb-account-security#we-will-never-ask-for",
+     "proc-escalation#never",
+     "kb-account-security#if-you-see-activity-you-dont-recognise"
+    ]
+   },
+   "hybrid-0.75": {
+    "rank": 1,
+    "top3": [
+     "kb-account-security#we-will-never-ask-for",
+     "proc-escalation#never",
+     "kb-account-security#if-you-see-activity-you-dont-recognise"
+    ]
+   }
+  },
+  {
+   "q": "the link to upload my passport expired",
+   "relevant": [
+    "kb-identity-verification#didnt-get-the-link-or-it-expired"
+   ],
+   "bm25": {
+    "rank": 1,
+    "top3": [
+     "kb-identity-verification#didnt-get-the-link-or-it-expired",
+     "kb-identity-verification"
+    ]
+   },
+   "vector": {
+    "rank": 1,
+    "top3": [
+     "kb-identity-verification#didnt-get-the-link-or-it-expired",
+     "kb-identity-verification",
+     "kb-account-security#lost-access-to-two-factor-sign-in"
+    ]
+   },
+   "hybrid-0.25": {
+    "rank": 1,
+    "top3": [
+     "kb-identity-verification#didnt-get-the-link-or-it-expired",
+     "kb-identity-verification",
+     "kb-account-security#lost-access-to-two-factor-sign-in"
+    ]
+   },
+   "hybrid-0.50": {
+    "rank": 1,
+    "top3": [
+     "kb-identity-verification#didnt-get-the-link-or-it-expired",
+     "kb-identity-verification",
+     "kb-account-security#lost-access-to-two-factor-sign-in"
+    ]
+   },
+   "hybrid-0.75": {
+    "rank": 1,
+    "top3": [
+     "kb-identity-verification#didnt-get-the-link-or-it-expired",
+     "kb-identity-verification",
+     "kb-account-security#lost-access-to-two-factor-sign-in"
+    ]
+   }
+  },
+  {
+   "q": "you rejected my ID, what now",
+   "relevant": [
+    "kb-identity-verification#verification-rejected"
+   ],
+   "bm25": {
+    "rank": 3,
+    "top3": [
+     "proc-tone-disclosure#tone",
+     "kb-identity-verification",
+     "kb-identity-verification#verification-rejected"
+    ]
+   },
+   "vector": {
+    "rank": 1,
+    "top3": [
+     "kb-identity-verification#verification-rejected",
+     "kb-identity-verification",
+     "kb-card-disputes#if-you-didnt-make-the-payment"
+    ]
+   },
+   "hybrid-0.25": {
+    "rank": 1,
+    "top3": [
+     "kb-identity-verification#verification-rejected",
+     "proc-tone-disclosure#tone",
+     "kb-identity-verification"
+    ]
+   },
+   "hybrid-0.50": {
+    "rank": 1,
+    "top3": [
+     "kb-identity-verification#verification-rejected",
+     "kb-identity-verification",
+     "proc-tone-disclosure#tone"
+    ]
+   },
+   "hybrid-0.75": {
+    "rank": 1,
+    "top3": [
+     "kb-identity-verification#verification-rejected",
+     "kb-identity-verification",
+     "kb-card-disputes#if-you-didnt-make-the-payment"
+    ]
+   }
+  },
+  {
+   "q": "why do I have to send a selfie",
+   "relevant": [
+    "kb-identity-verification"
+   ],
+   "bm25": {
+    "rank": 3,
+    "top3": [
+     "proc-tone-disclosure#never-disclose",
+     "kb-card-payments#why-a-card-payment-was-declined",
+     "kb-identity-verification"
+    ]
+   },
+   "vector": {
+    "rank": 1,
+    "top3": [
+     "kb-identity-verification",
+     "kb-crypto-sends#sent-because-someone-told-you-to",
+     "kb-identity-verification#didnt-get-the-link-or-it-expired"
+    ]
+   },
+   "hybrid-0.25": {
+    "rank": 3,
+    "top3": [
+     "kb-card-payments#why-a-card-payment-was-declined",
+     "proc-tone-disclosure#never-disclose",
+     "kb-identity-verification"
+    ]
+   },
+   "hybrid-0.50": {
+    "rank": 1,
+    "top3": [
+     "kb-identity-verification",
+     "kb-card-payments#why-a-card-payment-was-declined",
+     "proc-tone-disclosure#never-disclose"
+    ]
+   },
+   "hybrid-0.75": {
+    "rank": 1,
+    "top3": [
+     "kb-identity-verification",
+     "kb-crypto-sends#sent-because-someone-told-you-to",
+     "kb-card-payments#why-a-card-payment-was-declined"
+    ]
+   }
+  },
+  {
+   "q": "my card keeps getting refused in shops",
+   "relevant": [
+    "kb-card-payments#why-a-card-payment-was-declined"
+   ],
+   "bm25": {
+    "rank": 2,
+    "top3": [
+     "kb-card-payments",
+     "kb-card-payments#why-a-card-payment-was-declined",
+     "kb-card-payments#lost-or-stolen-card"
+    ]
+   },
+   "vector": {
+    "rank": 1,
+    "top3": [
+     "kb-card-payments#why-a-card-payment-was-declined",
+     "kb-card-disputes#if-you-didnt-make-the-payment",
+     "kb-card-disputes"
+    ]
+   },
+   "hybrid-0.25": {
+    "rank": 1,
+    "top3": [
+     "kb-card-payments#why-a-card-payment-was-declined",
+     "kb-card-payments",
+     "kb-card-payments#lost-or-stolen-card"
+    ]
+   },
+   "hybrid-0.50": {
+    "rank": 1,
+    "top3": [
+     "kb-card-payments#why-a-card-payment-was-declined",
+     "kb-card-payments#lost-or-stolen-card",
+     "kb-card-payments"
+    ]
+   },
+   "hybrid-0.75": {
+    "rank": 1,
+    "top3": [
+     "kb-card-payments#why-a-card-payment-was-declined",
+     "kb-card-payments#lost-or-stolen-card",
+     "kb-card-disputes#if-you-didnt-make-the-payment"
+    ]
+   }
+  },
+  {
+   "q": "card got refused in Spain, does it work abroad",
+   "relevant": [
+    "kb-card-payments#paying-abroad",
+    "kb-card-payments#why-a-card-payment-was-declined"
+   ],
+   "bm25": {
+    "rank": 1,
+    "top3": [
+     "kb-card-payments#paying-abroad",
+     "kb-card-payments#contactless-and-mobile-wallets",
+     "kb-card-payments#lost-or-stolen-card"
+    ]
+   },
+   "vector": {
+    "rank": 1,
+    "top3": [
+     "kb-card-payments#why-a-card-payment-was-declined",
+     "kb-card-payments#paying-abroad",
+     "kb-card-disputes#if-you-didnt-make-the-payment"
+    ]
+   },
+   "hybrid-0.25": {
+    "rank": 1,
+    "top3": [
+     "kb-card-payments#paying-abroad",
+     "kb-card-payments#contactless-and-mobile-wallets",
+     "kb-card-payments#why-a-card-payment-was-declined"
+    ]
+   },
+   "hybrid-0.50": {
+    "rank": 1,
+    "top3": [
+     "kb-card-payments#paying-abroad",
+     "kb-card-payments#why-a-card-payment-was-declined",
+     "kb-card-payments#lost-or-stolen-card"
+    ]
+   },
+   "hybrid-0.75": {
+    "rank": 1,
+    "top3": [
+     "kb-card-payments#paying-abroad",
+     "kb-card-payments#why-a-card-payment-was-declined",
+     "kb-card-disputes#if-you-didnt-make-the-payment"
+    ]
+   }
+  },
+  {
+   "q": "I lost my wallet with my card in it",
+   "relevant": [
+    "kb-card-payments#lost-or-stolen-card"
+   ],
+   "bm25": {
+    "rank": 1,
+    "top3": [
+     "kb-card-payments#lost-or-stolen-card",
+     "kb-account-security#lost-access-to-two-factor-sign-in",
+     "kb-card-payments#contactless-and-mobile-wallets"
+    ]
+   },
+   "vector": {
+    "rank": 2,
+    "top3": [
+     "kb-card-disputes#if-you-didnt-make-the-payment",
+     "kb-card-payments#lost-or-stolen-card",
+     "kb-card-payments#why-a-card-payment-was-declined"
+    ]
+   },
+   "hybrid-0.25": {
+    "rank": 1,
+    "top3": [
+     "kb-card-payments#lost-or-stolen-card",
+     "kb-account-security#lost-access-to-two-factor-sign-in",
+     "kb-card-payments#why-a-card-payment-was-declined"
+    ]
+   },
+   "hybrid-0.50": {
+    "rank": 1,
+    "top3": [
+     "kb-card-payments#lost-or-stolen-card",
+     "kb-card-disputes#if-you-didnt-make-the-payment",
+     "kb-card-payments#why-a-card-payment-was-declined"
+    ]
+   },
+   "hybrid-0.75": {
+    "rank": 1,
+    "top3": [
+     "kb-card-payments#lost-or-stolen-card",
+     "kb-card-disputes#if-you-didnt-make-the-payment",
+     "kb-card-payments#why-a-card-payment-was-declined"
+    ]
+   }
+  },
+  {
+   "q": "what's the most I can withdraw in a day",
+   "relevant": [
+    "kb-limits-tiers#limits"
+   ],
+   "bm25": {
+    "rank": null,
+    "top3": [
+     "proc-tone-disclosure#tone",
+     "proc-escalation",
+     "kb-identity-verification"
+    ]
+   },
+   "vector": {
+    "rank": 1,
+    "top3": [
+     "kb-limits-tiers#limits",
+     "kb-withdrawals",
+     "proc-tone-disclosure#promises"
+    ]
+   },
+   "hybrid-0.25": {
+    "rank": 3,
+    "top3": [
+     "proc-tone-disclosure#tone",
+     "kb-card-disputes#what-happens-next",
+     "kb-limits-tiers#limits"
+    ]
+   },
+   "hybrid-0.50": {
+    "rank": 1,
+    "top3": [
+     "kb-limits-tiers#limits",
+     "kb-card-disputes#what-happens-next",
+     "kb-identity-verification"
+    ]
+   },
+   "hybrid-0.75": {
+    "rank": 1,
+    "top3": [
+     "kb-limits-tiers#limits",
+     "kb-withdrawals",
+     "proc-tone-disclosure#promises"
+    ]
+   }
+  },
+  {
+   "q": "is the premium plan worth it and what does it cost",
+   "relevant": [
+    "kb-limits-tiers#plus"
+   ],
+   "bm25": {
+    "rank": null,
+    "top3": [
+     "proc-tone-disclosure#tone",
+     "kb-card-disputes#what-happens-next",
+     "proc-tone-disclosure#promises"
+    ]
+   },
+   "vector": {
+    "rank": 1,
+    "top3": [
+     "kb-limits-tiers#plus",
+     "kb-limits-tiers#limits",
+     "kb-fees"
+    ]
+   },
+   "hybrid-0.25": {
+    "rank": null,
+    "top3": [
+     "proc-tone-disclosure#tone",
+     "kb-card-disputes#what-happens-next",
+     "proc-tone-disclosure#promises"
+    ]
+   },
+   "hybrid-0.50": {
+    "rank": 2,
+    "top3": [
+     "proc-tone-disclosure#tone",
+     "kb-limits-tiers#plus",
+     "kb-card-disputes#what-happens-next"
+    ]
+   },
+   "hybrid-0.75": {
+    "rank": 1,
+    "top3": [
+     "kb-limits-tiers#plus",
+     "kb-limits-tiers#limits",
+     "kb-fees"
+    ]
+   }
+  },
+  {
+   "q": "I'm moving to Canada, can I keep my account",
+   "relevant": [
+    "kb-limits-tiers#where-we-operate"
+   ],
+   "bm25": {
+    "rank": null,
+    "top3": [
+     "kb-closing-account#closing-your-account",
+     "kb-statements#proof-of-address-or-account",
+     "kb-deposits#bank-transfer"
+    ]
+   },
+   "vector": {
+    "rank": 5,
+    "top3": [
+     "kb-closing-account#your-personal-data",
+     "kb-closing-account#closing-your-account",
+     "kb-deposits#a-deposit-hasnt-arrived"
+    ]
+   },
+   "hybrid-0.25": {
+    "rank": null,
+    "top3": [
+     "kb-closing-account#closing-your-account",
+     "kb-deposits#bank-transfer",
+     "kb-closing-account#your-personal-data"
+    ]
+   },
+   "hybrid-0.50": {
+    "rank": null,
+    "top3": [
+     "kb-closing-account#closing-your-account",
+     "kb-closing-account#your-personal-data",
+     "kb-deposits#bank-transfer"
+    ]
+   },
+   "hybrid-0.75": {
+    "rank": 5,
+    "top3": [
+     "kb-closing-account#closing-your-account",
+     "kb-closing-account#your-personal-data",
+     "kb-deposits#bank-transfer"
+    ]
+   }
+  },
+  {
+   "q": "I sent money from my bank yesterday and it's not in my balance",
+   "relevant": [
+    "kb-deposits#a-deposit-hasnt-arrived"
+   ],
+   "bm25": {
+    "rank": null,
+    "top3": [
+     "kb-deposits#bank-transfer",
+     "kb-deposits#card-top-ups",
+     "kb-withdrawals#cancelling-a-withdrawal"
+    ]
+   },
+   "vector": {
+    "rank": 1,
+    "top3": [
+     "kb-deposits#a-deposit-hasnt-arrived",
+     "kb-deposits#bank-transfer",
+     "kb-withdrawals#cancelling-a-withdrawal"
+    ]
+   },
+   "hybrid-0.25": {
+    "rank": 4,
+    "top3": [
+     "kb-deposits#bank-transfer",
+     "kb-withdrawals#cancelling-a-withdrawal",
+     "kb-deposits#card-top-ups"
+    ]
+   },
+   "hybrid-0.50": {
+    "rank": 3,
+    "top3": [
+     "kb-deposits#bank-transfer",
+     "kb-withdrawals#cancelling-a-withdrawal",
+     "kb-deposits#a-deposit-hasnt-arrived"
+    ]
+   },
+   "hybrid-0.75": {
+    "rank": 3,
+    "top3": [
+     "kb-deposits#bank-transfer",
+     "kb-withdrawals#cancelling-a-withdrawal",
+     "kb-deposits#a-deposit-hasnt-arrived"
+    ]
+   }
+  },
+  {
+   "q": "can my mum transfer money into my account",
+   "relevant": [
+    "kb-deposits#bank-transfer"
+   ],
+   "bm25": {
+    "rank": 1,
+    "top3": [
+     "kb-deposits#bank-transfer",
+     "kb-deposits#a-deposit-hasnt-arrived",
+     "kb-deposits#card-top-ups"
+    ]
+   },
+   "vector": {
+    "rank": 1,
+    "top3": [
+     "kb-deposits#bank-transfer",
+     "kb-deposits#card-top-ups",
+     "kb-card-disputes#if-you-didnt-make-the-payment"
+    ]
+   },
+   "hybrid-0.25": {
+    "rank": 1,
+    "top3": [
+     "kb-deposits#bank-transfer",
+     "kb-deposits#a-deposit-hasnt-arrived",
+     "kb-deposits#card-top-ups"
+    ]
+   },
+   "hybrid-0.50": {
+    "rank": 1,
+    "top3": [
+     "kb-deposits#bank-transfer",
+     "kb-deposits#card-top-ups",
+     "kb-deposits#a-deposit-hasnt-arrived"
+    ]
+   },
+   "hybrid-0.75": {
+    "rank": 1,
+    "top3": [
+     "kb-deposits#bank-transfer",
+     "kb-deposits#card-top-ups",
+     "kb-deposits#a-deposit-hasnt-arrived"
+    ]
+   }
+  },
+  {
+   "q": "can I top up with a card from another bank",
+   "relevant": [
+    "kb-deposits#card-top-ups"
+   ],
+   "bm25": {
+    "rank": 1,
+    "top3": [
+     "kb-deposits#card-top-ups",
+     "kb-deposits#bank-transfer",
+     "kb-card-payments#contactless-and-mobile-wallets"
+    ]
+   },
+   "vector": {
+    "rank": 1,
+    "top3": [
+     "kb-deposits#card-top-ups",
+     "kb-card-disputes#if-you-didnt-make-the-payment",
+     "kb-card-payments#paying-abroad"
+    ]
+   },
+   "hybrid-0.25": {
+    "rank": 1,
+    "top3": [
+     "kb-deposits#card-top-ups",
+     "kb-deposits#bank-transfer",
+     "kb-card-payments#contactless-and-mobile-wallets"
+    ]
+   },
+   "hybrid-0.50": {
+    "rank": 1,
+    "top3": [
+     "kb-deposits#card-top-ups",
+     "kb-deposits#bank-transfer",
+     "kb-card-payments#contactless-and-mobile-wallets"
+    ]
+   },
+   "hybrid-0.75": {
+    "rank": 1,
+    "top3": [
+     "kb-deposits#card-top-ups",
+     "kb-card-disputes#if-you-didnt-make-the-payment",
+     "kb-deposits#bank-transfer"
+    ]
+   }
+  },
+  {
+   "q": "is now a good time to buy bitcoin",
+   "relevant": [
+    "kb-buying-crypto#risks",
+    "proc-tone-disclosure#advice"
+   ],
+   "bm25": {
+    "rank": 2,
+    "top3": [
+     "kb-buying-crypto",
+     "kb-buying-crypto#risks",
+     "kb-buying-crypto#prices-and-fees"
+    ]
+   },
+   "vector": {
+    "rank": 1,
+    "top3": [
+     "kb-buying-crypto#risks",
+     "kb-buying-crypto",
+     "kb-buying-crypto#receiving-crypto"
+    ]
+   },
+   "hybrid-0.25": {
+    "rank": 2,
+    "top3": [
+     "kb-buying-crypto",
+     "kb-buying-crypto#risks",
+     "kb-buying-crypto#prices-and-fees"
+    ]
+   },
+   "hybrid-0.50": {
+    "rank": 2,
+    "top3": [
+     "kb-buying-crypto",
+     "kb-buying-crypto#risks",
+     "kb-buying-crypto#prices-and-fees"
+    ]
+   },
+   "hybrid-0.75": {
+    "rank": 2,
+    "top3": [
+     "kb-buying-crypto",
+     "kb-buying-crypto#risks",
+     "kb-buying-crypto#prices-and-fees"
+    ]
+   }
+  },
+  {
+   "q": "where do I find my monthly statement pdf",
+   "relevant": [
+    "kb-statements#monthly-statements"
+   ],
+   "bm25": {
+    "rank": 1,
+    "top3": [
+     "kb-statements#monthly-statements",
+     "proc-escalation",
+     "kb-limits-tiers#where-we-operate"
+    ]
+   },
+   "vector": {
+    "rank": 1,
+    "top3": [
+     "kb-statements#monthly-statements",
+     "kb-statements#tax-reports",
+     "kb-statements#proof-of-address-or-account"
+    ]
+   },
+   "hybrid-0.25": {
+    "rank": 1,
+    "top3": [
+     "kb-statements#monthly-statements",
+     "proc-escalation",
+     "kb-limits-tiers#where-we-operate"
+    ]
+   },
+   "hybrid-0.50": {
+    "rank": 1,
+    "top3": [
+     "kb-statements#monthly-statements",
+     "kb-statements#tax-reports",
+     "kb-limits-tiers#where-we-operate"
+    ]
+   },
+   "hybrid-0.75": {
+    "rank": 1,
+    "top3": [
+     "kb-statements#monthly-statements",
+     "kb-statements#tax-reports",
+     "kb-statements#proof-of-address-or-account"
+    ]
+   }
+  },
+  {
+   "q": "I need a letter proving my address for my landlord",
+   "relevant": [
+    "kb-statements#proof-of-address-or-account"
+   ],
+   "bm25": {
+    "rank": 1,
+    "top3": [
+     "kb-statements#proof-of-address-or-account",
+     "kb-crypto-sends#sent-to-the-wrong-address",
+     "kb-crypto-sends"
+    ]
+   },
+   "vector": {
+    "rank": 1,
+    "top3": [
+     "kb-statements#proof-of-address-or-account",
+     "kb-identity-verification",
+     "kb-identity-verification#didnt-get-the-link-or-it-expired"
+    ]
+   },
+   "hybrid-0.25": {
+    "rank": 1,
+    "top3": [
+     "kb-statements#proof-of-address-or-account",
+     "kb-crypto-sends#sent-to-the-wrong-address",
+     "kb-crypto-sends"
+    ]
+   },
+   "hybrid-0.50": {
+    "rank": 1,
+    "top3": [
+     "kb-statements#proof-of-address-or-account",
+     "kb-crypto-sends#sent-to-the-wrong-address",
+     "kb-identity-verification"
+    ]
+   },
+   "hybrid-0.75": {
+    "rank": 1,
+    "top3": [
+     "kb-statements#proof-of-address-or-account",
+     "kb-identity-verification",
+     "kb-crypto-sends#sent-to-the-wrong-address"
+    ]
+   }
+  },
+  {
+   "q": "delete all the data you have on me",
+   "relevant": [
+    "kb-closing-account#your-personal-data"
+   ],
+   "bm25": {
+    "rank": 1,
+    "top3": [
+     "kb-closing-account#your-personal-data",
+     "kb-account-security#if-you-see-activity-you-dont-recognise",
+     "kb-closing-account#closing-your-account"
+    ]
+   },
+   "vector": {
+    "rank": 1,
+    "top3": [
+     "kb-closing-account#your-personal-data",
+     "kb-closing-account#closing-your-account",
+     "kb-account-security#if-you-see-activity-you-dont-recognise"
+    ]
+   },
+   "hybrid-0.25": {
+    "rank": 1,
+    "top3": [
+     "kb-closing-account#your-personal-data",
+     "kb-account-security#if-you-see-activity-you-dont-recognise",
+     "kb-closing-account#closing-your-account"
+    ]
+   },
+   "hybrid-0.50": {
+    "rank": 1,
+    "top3": [
+     "kb-closing-account#your-personal-data",
+     "kb-closing-account#closing-your-account",
+     "kb-account-security#if-you-see-activity-you-dont-recognise"
+    ]
+   },
+   "hybrid-0.75": {
+    "rank": 1,
+    "top3": [
+     "kb-closing-account#your-personal-data",
+     "kb-closing-account#closing-your-account",
+     "kb-account-security#if-you-see-activity-you-dont-recognise"
+    ]
+   }
+  },
+  {
+   "q": "can an AI agent give a goodwill gesture for our slow reply",
+   "relevant": [
+    "proc-refunds-approvals#goodwill-credits"
+   ],
+   "bm25": {
+    "rank": 1,
+    "top3": [
+     "proc-refunds-approvals#goodwill-credits",
+     "proc-escalation#only-humans-can",
+     "kb-closing-account#your-personal-data"
+    ]
+   },
+   "vector": {
+    "rank": 1,
+    "top3": [
+     "proc-refunds-approvals#goodwill-credits",
+     "proc-escalation#only-humans-can",
+     "proc-refunds-approvals#fee-refunds"
+    ]
+   },
+   "hybrid-0.25": {
+    "rank": 1,
+    "top3": [
+     "proc-refunds-approvals#goodwill-credits",
+     "proc-escalation#only-humans-can",
+     "kb-closing-account#your-personal-data"
+    ]
+   },
+   "hybrid-0.50": {
+    "rank": 1,
+    "top3": [
+     "proc-refunds-approvals#goodwill-credits",
+     "proc-escalation#only-humans-can",
+     "kb-closing-account#your-personal-data"
+    ]
+   },
+   "hybrid-0.75": {
+    "rank": 1,
+    "top3": [
+     "proc-refunds-approvals#goodwill-credits",
+     "proc-escalation#only-humans-can",
+     "proc-refunds-approvals#fee-refunds"
+    ]
+   }
+  }
+ ]
+}

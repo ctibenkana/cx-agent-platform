@@ -39,7 +39,7 @@ synthetic and deterministic, so no real customer data is involved.
 | 1 | Support backend (async FastAPI), policies, synthetic data, help centre | ✅ |
 | 2 | MCP servers exposing the backend and database as tools | ✅ |
 | 3 | ReAct agent in LangGraph over MCP, structured output (Pydantic) | ✅ |
-| 4 | RAG over the help centre (Weaviate), citations, groundedness checks | |
+| 4 | RAG over the help centre (Weaviate), citations, groundedness checks | ✅ |
 | 5 | Multi-agent: triage plus specialists, human handover, approvals in the loop | |
 | 6 | LLM-as-a-judge evaluation pipeline with a CI regression gate | |
 | 7 | Production service: streaming, timeouts/retries, rate limits, tracing, cost per conversation, load tests | |
@@ -146,11 +146,42 @@ uv run cx-agent chat --customer cus_0010 --now 2026-11-01T12:00:00+00:00   # ter
 uv run cx-agent scenarios --now 2026-11-01T12:00:00+00:00
 ```
 
+## Retrieval over the help centre (step 4)
+
+The agent answers policy questions from the help centre and internal
+procedures. They are split into 57 sections, embedded locally with
+nomic-embed-text, and stored in Weaviate. Search goes through a third MCP
+server. Details and results are in [docs/rag.md](docs/rag.md).
+
+- **Retrieval measured, not assumed.** On 36 customer-style questions,
+  vector search reached recall@3 0.92 (MRR 0.79). Keyword search (BM25)
+  scored 0.67 and the common hybrid default (α = 0.5) 0.75, so vector
+  search is the default.
+- **Grounding checks in code.** Every number in a reply must come from a
+  tool result, a retrieved section, the instructions or the customer, and
+  every citation must have been retrieved. A failure is sent back once,
+  then handed to a human. Rejected drafts are recorded with their reasons.
+- **Six configurations compared on 17 scenarios.** Left to decide, the 4B
+  model often didn't search, and once said there was no card fee abroad
+  (it's 1%). Searching automatically with every message fixed every
+  factual answer. Retrieved procedures alone didn't make the model act, so
+  procedures stay in the prompt and facts come from retrieval.
+- **Honest limits:** the model rarely cites, one reply invented a procedure
+  (a job for step 6's judge), and single runs vary.
+
+```bash
+docker compose up -d weaviate
+ollama pull nomic-embed-text:v1.5
+uv run cx-rag index && uv run cx-rag eval
+uv run cx-agent chat --customer cus_0013 --now 2026-11-01T12:00:00+00:00
+```
+
 ## Development
 
 ```bash
 uv sync
-uv run pytest            # 93 tests (no model needed: a scripted model stands in)
+uv run pytest            # 111 tests; no model needed (a scripted model and a hashing
+                         # embedder stand in). CX_WEAVIATE_TEST=1 adds the Weaviate test.
 uv run ruff check . && uv run ruff format --check . && uv run mypy src tests
 ```
 

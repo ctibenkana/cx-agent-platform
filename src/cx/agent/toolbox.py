@@ -39,6 +39,7 @@ CUSTOMER_CHAT_TOOLS = (
     "send_verification_link",
     "escalate_ticket",
 )
+KNOWLEDGE_TOOLS = ("search_help_center",)
 OWNED_IDS = {"transaction_id": "get_transaction", "approval_id": "get_approval"}
 
 
@@ -59,7 +60,12 @@ class Toolbox:
     ticket_id: str
     allowed: tuple[str, ...] = CUSTOMER_CHAT_TOOLS
     max_result_chars: int = 4000
+    knowledge: Client | None = None  # the knowledge MCP server, if any
     _tools: dict[str, Tool] = field(default_factory=dict)
+    _client_of: dict[str, Client] = field(default_factory=dict)
+    # What the model has been shown this conversation, for grounding checks.
+    retrieved: dict[str, str] = field(default_factory=dict)  # source id -> text
+    results: list[str] = field(default_factory=list)  # every tool result text
 
     @property
     def bound(self) -> dict[str, str]:
@@ -68,11 +74,18 @@ class Toolbox:
     async def load(self) -> list[dict[str, Any]]:
         """Tool definitions for the model (OpenAI function format), bound
         arguments removed."""
-        listed = (await self.mcp.list_tools()).tools
-        self._tools = {t.name: t for t in listed if t.name in self.allowed}
+        servers = [(self.mcp, self.allowed)]
+        if self.knowledge is not None:
+            servers.append((self.knowledge, KNOWLEDGE_TOOLS))
+            self.allowed = (*self.allowed, *KNOWLEDGE_TOOLS)
+        for client, names in servers:
+            for t in (await client.list_tools()).tools:
+                if t.name in names:
+                    self._tools[t.name] = t
+                    self._client_of[t.name] = client
         missing = set(self.allowed) - set(self._tools)
         if missing:
-            raise RuntimeError(f"MCP server lacks tools: {sorted(missing)}")
+            raise RuntimeError(f"MCP servers lack tools: {sorted(missing)}")
         return [self._definition(self._tools[name]) for name in self.allowed]
 
     def _definition(self, tool: Tool) -> dict[str, Any]:
@@ -122,8 +135,13 @@ class Toolbox:
                 if refusal:
                     return done(refusal[0], False, refusal[1])
 
-        r = await self.mcp.call_tool(name, full)
+        r = await self._client_of[name].call_tool(name, full)
         text = "".join(getattr(c, "text", "") for c in r.content)
+        if not r.is_error:
+            self.results.append(text)
+            if name in KNOWLEDGE_TOOLS:
+                for hit in (r.structured_content or {}).get("results", []):
+                    self.retrieved[hit["source"]] = hit["text"]
         if r.is_error:
             text = text.removeprefix(f"Error executing tool {name}: ")
             return done(f"ERROR {text}", False, text.split(":", 1)[0])
