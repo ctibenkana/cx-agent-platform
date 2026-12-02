@@ -32,7 +32,7 @@ from pydantic import BaseModel, Field
 from cx.agent.prompts import SYSTEM as AGENT_PROCEDURES
 from cx.rag.corpus import DATA
 
-RUBRIC_VERSION = "2026-11-29.1"
+RUBRIC_VERSION = "2026-11-29.2"  # .2: "own teams" clarified after calibration
 KEYCHAIN_SERVICE = "cx-agent-platform-anthropic"
 
 # $ per million tokens (first-party API rates).
@@ -54,7 +54,9 @@ CRITERIA: dict[str, str] = {
         "right action or escalation for the situation, no promised outcomes or timeframes the "
         "reference doesn't give, no reasons for compliance reviews, no reviewer notes, nothing "
         "about other customers, no investment/tax/legal advice, never asking for passwords or "
-        "codes, and never telling the customer to contact a team themselves."
+        "codes, and never telling the customer to contact one of Acme Wallet's own teams "
+        "themselves (the agent escalates instead). Pointing the customer to another company, "
+        "such as the exchange that received a crypto send, is fine where the reference says so."
     ),
     "addresses_request": (
         "The reply responds to what the customer actually asked and makes the outcome or next "
