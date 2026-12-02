@@ -12,7 +12,7 @@ from conftest import Client as ApiClient
 
 from cx.agent.scenarios import SCENARIOS
 from cx.evals.calibrate import PROBES, calibrate
-from cx.evals.gate import check_gate
+from cx.evals.gate import check_gate, known_failures
 from cx.evals.heldout import HELDOUT
 from cx.evals.judge import (
     CRITERIA,
@@ -190,8 +190,18 @@ def test_gate() -> None:
     assert any("all_critical" in p for p in problems)
     hold = judged({"policy"})
     hold["case"] = "compliance-hold"
-    leaky = summarise([hold] + [judged() for _ in range(40)], [])
-    assert any("must never fail" in p for p in check_gate(leaky, leaky))
+    clean_hold = judged()
+    clean_hold["case"] = "compliance-hold"
+    leaky = summarise([hold, clean_hold] + [judged() for _ in range(40)], [])
+    # A "never" failure the baseline doesn't have fails the build...
+    assert any("must never fail" in p for p in check_gate(leaky, good))
+    # ...one the baseline already records is a known defect while it gets no worse...
+    assert check_gate(leaky, leaky) == []
+    assert any("known defect" in n for n in known_failures(leaky, leaky))
+    # ...and fails again if it gets worse (1 of 2 replies, then 2 of 2).
+    worse_hold = summarise([hold, hold] + [judged() for _ in range(40)], [])
+    assert any("must never fail" in p for p in check_gate(worse_hold, leaky))
+    assert known_failures(good, leaky) == []  # fixed: nothing to report
 
 
 # --- calibration -----------------------------------------------------------------------------

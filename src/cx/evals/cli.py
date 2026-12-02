@@ -211,7 +211,9 @@ def main(argv: list[str] | None = None) -> None:
         write_report(Path(args.run), f"Evaluation {Path(args.run).name}")
         print((Path(args.run) / "report.md").read_text())
     elif args.command == "gate":
-        problems = gate(args.summary, args.baseline, args.tolerance)
+        problems, known = gate(args.summary, args.baseline, args.tolerance)
+        for note in known:
+            print(f"KNOWN {note}")
         for problem in problems:
             print(f"FAIL {problem}")
         print("gate: " + ("FAILED" if problems else "passed"))
