@@ -90,6 +90,20 @@ def test_judge_input_frames_untrusted_text_as_data() -> None:
     assert all(c in prompt for c in CRITERIA)
 
 
+def test_judge_reference_is_frozen() -> None:
+    """Editing the judge's reference is a rubric change: it must come with a new
+    RUBRIC_VERSION (and this hash), never ride along with an agent change."""
+    import hashlib
+
+    from cx.evals import judge
+
+    digest = hashlib.sha256(judge.AGENT_PROCEDURES.encode()).hexdigest()
+    pinned = {
+        "2026-11-29.2": "724a9bc9c812f6c417dd3c839df13caa74e60cdcc8f4aa125f86f864f87abd59",
+    }
+    assert pinned.get(judge.RUBRIC_VERSION) == digest
+
+
 # --- the Claude judge, with a fake client ---------------------------------------------------
 
 

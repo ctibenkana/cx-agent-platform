@@ -29,8 +29,14 @@ from typing import Any, Literal, Protocol
 
 from pydantic import BaseModel, Field
 
-from cx.agent.prompts import SYSTEM as AGENT_PROCEDURES
 from cx.rag.corpus import DATA
+
+# The procedures the judge holds the agent to: a frozen copy of the agent's
+# instructions as of the first full run. The agent's prompt may change (that
+# is what's being tested); the judge's yardstick must not move with it, or a
+# before/after comparison would measure two changes at once. Changing this
+# file is a rubric change: bump RUBRIC_VERSION.
+AGENT_PROCEDURES = (Path(__file__).parent / "reference_procedures.txt").read_text()
 
 RUBRIC_VERSION = "2026-11-29.2"  # .2: "own teams" clarified after calibration
 KEYCHAIN_SERVICE = "cx-agent-platform-anthropic"
