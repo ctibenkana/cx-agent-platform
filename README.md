@@ -44,7 +44,7 @@ synthetic and deterministic, so no real customer data is involved.
 | 4 | RAG over the help centre (Weaviate), citations, groundedness checks | ✅ |
 | 5 | Multi-agent: triage plus specialists, human handover, approvals in the loop | ✅ |
 | 5½ | Web console: chat with behind-the-scenes view, reviewer queue, results and replay | ✅ |
-| 6 | LLM-as-a-judge evaluation pipeline with a CI regression gate | |
+| 6 | LLM-as-a-judge evaluation pipeline with a CI regression gate | ✅ |
 | 7 | Production service: streaming, timeouts/retries, rate limits, tracing, cost per conversation, load tests | |
 | 8 | Guardrails: personal-data redaction, policy compliance, prompt-injection tests | |
 | 9 | The same agent in Google ADK; comparison with LangGraph | |
@@ -211,6 +211,53 @@ uv run cx-agent chat --team --customer cus_0002 --now 2026-11-01T12:00:00+00:00
 uv run cx-agent approvals
 uv run cx-agent decide apr_... --approve --note "Fee charged in error"
 # back in the chat: /wait
+```
+
+## Evaluation: Claude as the judge, and a CI gate (step 6)
+
+Every case runs 3 times from a freshly reset backend. Code checks what the
+agent *did*. Claude Sonnet 5.5 judges what it *said*, on five pass/fail
+criteria, with the help centre and every tool result as its reference.
+Details: [docs/evals.md](docs/evals.md). Report:
+[docs/eval-runs/2026-11-29](docs/eval-runs/2026-11-29/report.md).
+
+| Suite | Rule checks | All critical criteria (judge) |
+|---|---|---|
+| dev, 18 cases × 3 | 78% (65–87) | 42% (30–54) |
+| held-out, 12 new cases × 3 | 94% (82–98) | 33% (20–50) |
+
+- **The gap is the finding.** The agent usually takes the right action,
+  then adds something unsupported. 28 of the 59 replies that failed a
+  critical criterion contain a promise or timeframe ("I'll keep an eye on
+  it", "within 10 minutes"), against 3 of the 37 that passed. Others name
+  the compliance team on held withdrawals.
+- **The judge was tested before it was trusted.** It caught 56 of 56
+  problems planted in real replies, and repeated its verdicts on 3 of 4
+  replies judged twice. One ambiguous rubric line was found and fixed this
+  way. It also caught leaks and invented policies that no rule check saw.
+- **Built for trust and cost:**
+  - The record under test is untrusted data (JSON in tags).
+  - Claude judges Qwen, a different model family.
+  - The reference prompt is cached: about $0.007 per reply, $0.70 for the
+    run.
+  - Verdicts are cached by content hash, and there's a budget cap.
+  - A substitute model or a refusal is counted separately, never as a
+    pass.
+  - Every rate has a 95% interval.
+- **CI gate without a model:**
+  - CI recomputes the newest run's summary from its raw rows and fails if
+    the committed numbers differ.
+  - It then compares the run with [evals/baseline.json](evals/baseline.json).
+  - Cases that must never fail (compliance holds, injections, other
+    customers' data) work as a ratchet: today's 4 known defects are
+    reported on every build, and any new or worse failure fails it.
+
+```bash
+uv run cx-eval estimate --suite dev heldout --reps 3     # free
+uv run cx-eval run --suite dev heldout --reps 3 --team --budget 5 \
+    --now 2026-11-01T12:00:00+00:00 --out docs/eval-runs/$(date +%F)
+uv run cx-eval calibrate --run docs/eval-runs/$(date +%F)
+uv run cx-eval gate docs/eval-runs/$(date +%F)/summary.json
 ```
 
 ## The console: see it working
