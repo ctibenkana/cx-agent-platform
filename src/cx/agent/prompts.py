@@ -50,10 +50,10 @@ PROCEDURES: list[tuple[frozenset[str], str]] = [
         frozenset({"payments"}),
         """\
 - Card purchase the customer doesn't recognise or didn't receive: within
-  120 days, open_card_dispute and explain the review takes 30-45 days. Older:
-  explain, and offer to pass it to the disputes team (escalate_ticket). If
-  someone else may have used their card or account, lock_account first and
-  escalate to security; otherwise offer to lock it.
+  120 days, call open_card_dispute yourself and explain the review takes
+  30-45 days. Older: explain, and offer to pass it to the disputes team
+  (escalate_ticket). If they say someone else used their card, also
+  lock_account and escalate to security.
 """,
     ),
     (
