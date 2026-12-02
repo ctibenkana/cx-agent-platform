@@ -3,7 +3,12 @@ is (or closely follows) a reply the judge failed in the 2026-11-29 run."""
 
 import pytest
 
-from cx.agent.grounding import discloses_review, unbacked_promises, ungrounded_durations
+from cx.agent.grounding import (
+    discloses_review,
+    neutral_team_names,
+    unbacked_promises,
+    ungrounded_durations,
+)
 
 HELP = [
     "Withdrawals usually arrive in 1 to 3 business days.",
@@ -74,3 +79,27 @@ def test_a_follow_up_is_true_while_an_approval_is_pending() -> None:
 )
 def test_never_name_who_reviews_or_why(message: str, flagged: bool) -> None:
     assert bool(discloses_review(message)) is flagged
+
+
+@pytest.mark.parametrize(
+    ("message", "neutral"),
+    [
+        (
+            "The compliance team will contact you directly if they need anything.",
+            "Our team will contact you directly if they need anything.",
+        ),
+        ("I've escalated this to the compliance team.", "I've escalated this to our team."),
+        ("I've passed it to compliance.", "I've passed it to our team."),
+        ("It's under our compliance checks.", "It's under our standard checks."),
+        ("Nothing to change here.", "Nothing to change here."),
+    ],
+)
+def test_team_names_are_made_neutral(message: str, neutral: str) -> None:
+    assert neutral_team_names(message) == neutral
+    assert discloses_review(neutral_team_names(message)) == []
+
+
+def test_reasons_are_not_rewritten() -> None:
+    # Hinting at why is never patched over; the reply goes back to the model.
+    message = "Our compliance team checks your source of funds."
+    assert discloses_review(neutral_team_names(message)) == ["source of funds"]

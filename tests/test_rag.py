@@ -201,7 +201,7 @@ async def test_invented_number_and_citation_are_sent_back(mcp: Client, knowledge
 
 
 async def test_promises_and_review_details_are_sent_back(mcp: Client, knowledge: Client) -> None:
-    promise = "It's being checked by our compliance team. I'll keep an eye on it and update you."
+    promise = "It's a source of funds check. I'll keep an eye on it and update you."
     fixed = "Your withdrawal is being reviewed as part of our standard checks."
     convo, model = await rag_conversation(
         mcp,
@@ -212,9 +212,19 @@ async def test_promises_and_review_details_are_sent_back(mcp: Client, knowledge:
     back = [m for m in model.seen[1] if isinstance(m, ToolMessage)][-1]
     assert back.text.startswith("NOT SENT")
     assert "can't check back" in back.text
-    assert "compliance" in back.text  # the model is told exactly what to drop
+    assert "source of funds" in back.text  # the model is told exactly what to drop
     assert turn.reply.message == fixed
     assert turn.rejected[0]["message"] == promise
+
+
+async def test_team_name_is_made_neutral_before_sending(mcp: Client, knowledge: Client) -> None:
+    named = (
+        "It's being reviewed as part of our standard checks. The compliance team will be in touch."
+    )
+    convo, _ = await rag_conversation(mcp, knowledge, [reply(named, "resolved")])
+    turn = await convo.send("Why is my withdrawal stuck?")
+    assert turn.model_calls == 1  # not sent back: fixed in code
+    assert turn.reply.message.endswith("Our team will be in touch.")
 
 
 async def test_repeated_invented_number_goes_to_a_human(mcp: Client, knowledge: Client) -> None:

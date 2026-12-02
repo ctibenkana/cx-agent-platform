@@ -47,6 +47,7 @@ from pydantic import BaseModel, Field, ValidationError, field_validator
 
 from cx.agent.grounding import (
     discloses_review,
+    neutral_team_names,
     unbacked_promises,
     ungrounded_durations,
     ungrounded_numbers,
@@ -487,6 +488,7 @@ def build_agent(
         state: AgentState, candidate: SupportReply
     ) -> tuple[SupportReply | None, dict[str, Any] | None, str]:
         """(reply to send, or None; state update instead; correction text)."""
+        candidate = candidate.model_copy(update={"message": neutral_team_names(candidate.message)})
         problems, bad_sources = review(state, candidate)
         if bad_sources and not state.get("checked"):
             problems.append(

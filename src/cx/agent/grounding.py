@@ -13,7 +13,7 @@ what they can't: whether a statement *means* what the sources say.
 """
 
 import re
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from decimal import Decimal
 
 # Not part of an id or address (txn_000033, bc1q..., 0x7a3f): no letter, digit or
@@ -155,3 +155,28 @@ _REVIEW_DETAIL = re.compile(
 
 def discloses_review(message: str) -> list[str]:
     return [m.group(0) for m in _REVIEW_DETAIL.finditer(message)]
+
+
+# Naming the team is the one disclosure the small model kept making after being sent
+# back ("The compliance team will contact you", twice, then a hand-over to a human).
+# The fix is mechanical and changes no facts, so code makes it instead of asking again.
+# Words about *why* (money laundering, source of funds) are never rewritten: those
+# replies still go back to the model, then to a human.
+_TEAM_NAME = [
+    (re.compile(r"\b(the|our) (?:compliance|fraud)(?: review)? team\b", re.I), "our team"),
+    (re.compile(r"\bto (?:the )?compliance\b(?! team)", re.I), "to our team"),
+    (re.compile(r"\bcompliance (checks?|reviews?)\b", re.I), r"standard \1"),
+]
+
+
+def neutral_team_names(message: str) -> str:
+    def keep_case(template: str) -> Callable[[re.Match[str]], str]:
+        def sub(m: re.Match[str]) -> str:
+            out = m.expand(template)
+            return out[0].upper() + out[1:] if m.group(0)[0].isupper() else out
+
+        return sub
+
+    for pattern, template in _TEAM_NAME:
+        message = pattern.sub(keep_case(template), message)
+    return message
