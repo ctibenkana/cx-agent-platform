@@ -47,3 +47,15 @@ jobs:
         run: uv run pytest -q
         env:
           CX_WEAVIATE_TEST: "1"
+      # The agent and judge run locally (Ollama + paid Claude), so CI never calls
+      # a model. It checks the committed evidence instead: the newest run's
+      # summary must match its raw rows, and must not regress from the baseline.
+      - name: Eval summary matches its raw rows
+        run: |
+          run=$(ls -d docs/eval-runs/*/ | sort | tail -1)
+          echo "newest run: $run"
+          uv run cx-eval report --run "$run" > /dev/null
+          git diff --exit-code -- "$run"
+          echo "run=$run" >> "$GITHUB_ENV"
+      - name: Eval gate (newest run vs the accepted baseline)
+        run: uv run cx-eval gate "${run}summary.json" --baseline evals/baseline.json
