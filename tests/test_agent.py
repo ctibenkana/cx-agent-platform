@@ -177,6 +177,30 @@ async def test_policy_refusals_reach_the_model(mcp: Client, ai: ApiClient) -> No
     assert [e.name for e in turn.actions] == ["request_fee_refund_approval"]
 
 
+async def test_a_follow_up_promise_is_allowed_while_approval_is_pending(
+    mcp: Client, ai: ApiClient
+) -> None:
+    big = await txn_of(ai, "cus_0002", status="failed")
+    convo, _ = await conversation(
+        mcp,
+        [
+            call(
+                "request_fee_refund_approval",
+                transaction_id=big["id"],
+                reason="Failed withdrawal, 35.00 fee charged.",
+            ),
+            reply(
+                "A colleague is reviewing it. I'll let you know once they decide.",
+                "pending_approval",
+            ),
+        ],
+        customer="cus_0002",
+    )
+    turn = await convo.send("Please refund the 35 euro fee")
+    assert turn.rejected == []  # true: the conversation resumes after the decision
+    assert turn.reply.outcome is Outcome.PENDING_APPROVAL
+
+
 async def test_plain_text_answer_is_wrapped_with_inferred_outcome(mcp: Client) -> None:
     convo, _ = await conversation(
         mcp,
@@ -283,6 +307,16 @@ def test_reasoning_never_reaches_the_customer(text: str, message: str, outcome: 
         ("Your account is locked after too many failed sign-ins.", set(), []),
         ("Crypto sends can't be cancelled or refunded.", set(), []),
         ("I can open a dispute for you if you like.", set(), []),
+        # Phones and some models type a curly apostrophe; it must not slip past (step 6).
+        ("I\u2019ve refunded the fee.", set(), ["refunded something"]),
+        ("I\u2019ll escalate this now.", set(), ["escalated the case"]),
+        # A request for a credit, in so many words (step 6 trial run).
+        (
+            "I\u2019ve requested a goodwill credit of up to 50.00 for this situation.",
+            set(),
+            ["requested an approval"],
+        ),
+        ("I've requested a goodwill credit.", {"request_goodwill_credit_approval"}, []),
     ],
 )
 def test_unbacked_claims(message: str, done: set[str], claims: list[str]) -> None:

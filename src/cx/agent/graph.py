@@ -223,7 +223,8 @@ CLAIMS: list[tuple[re.Pattern[str], frozenset[str], str]] = [
     ),
     (
         re.compile(
-            _WE + r"(?:request|ask|submitt?)(?:ed|ing)?(?: for)?\b.{0,40}\b(?:approval|review)"
+            _WE + r"(?:request|ask|submitt?)(?:ed|ing)?(?: for)?\b.{0,40}\b(?:approval|review|"
+            r"credit|refund)"
         ),
         frozenset({"request_fee_refund_approval", "request_goodwill_credit_approval"}),
         "requested an approval",
@@ -251,7 +252,8 @@ SENDS_ELSEWHERE = re.compile(
 
 def unbacked_claims(message: str, done: set[str]) -> list[str]:
     """Actions the message says were taken that no successful tool call backs up."""
-    text = message.lower()
+    # A curly apostrophe ("I\u2019ve refunded") let claims through until step 6.
+    text = message.lower().replace("\u2019", "'")
     return [what for pattern, tools, what in CLAIMS if pattern.search(text) and not tools & done]
 
 

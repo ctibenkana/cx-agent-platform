@@ -147,6 +147,21 @@ def approval_script(txn_id: str) -> list[Any]:
     ]
 
 
+async def test_a_specialist_may_promise_a_follow_up_while_approval_is_pending(
+    mcp: Client, ai: ApiClient
+) -> None:
+    big = await txn_of(ai, "cus_0002", status="failed")
+    script = approval_script(big["id"])
+    script[-1] = reply(
+        "A colleague is reviewing your refund. I'll let you know once they decide.",
+        "pending_approval",
+    )
+    convo, _ = await team(mcp, script, "cus_0002")
+    turn = await convo.send("Please refund the 35 euro fee")
+    assert turn.rejected == []
+    assert turn.reply.outcome is Outcome.PENDING_APPROVAL
+
+
 async def test_approval_pauses_and_resumes_in_the_loop(
     mcp: Client, ai: ApiClient, human: ApiClient
 ) -> None:
