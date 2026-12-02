@@ -45,7 +45,13 @@ from langgraph.graph.message import add_messages
 from langgraph.graph.state import CompiledStateGraph
 from pydantic import BaseModel, Field, ValidationError, field_validator
 
-from cx.agent.grounding import ungrounded_numbers, unknown_citations
+from cx.agent.grounding import (
+    discloses_review,
+    unbacked_promises,
+    ungrounded_durations,
+    ungrounded_numbers,
+    unknown_citations,
+)
 from cx.agent.toolbox import Toolbox, ToolEvent
 
 REPLY_TOOL = "reply_to_customer"
@@ -448,6 +454,29 @@ def build_agent(
             problems.append(
                 "tells the customer to contact a team, which customers can't do; if a team "
                 "must act, call escalate_ticket yourself and say you have"
+            )
+        timeframes = ungrounded_durations(candidate.message, shown)
+        if timeframes:
+            problems.append(
+                f"gives the timeframe {', '.join(timeframes)}, which no source gives you; only "
+                "give timeframes from the help centre or your tools, otherwise give none"
+            )
+        promises = unbacked_promises(
+            candidate.message, shown, awaiting_approval=bool(state.get("pending_approval"))
+        )
+        if promises:
+            quoted = ", ".join(f'"{p}"' for p in promises)
+            problems.append(
+                f"promises what you can't do or don't know ({quoted}); you only reply in this "
+                "chat and can't check back or update anyone later. Say what you did and who acts "
+                "next, without promising a speed or a follow-up"
+            )
+        disclosed = discloses_review(candidate.message)
+        if disclosed:
+            problems.append(
+                f"says who reviews or why ({', '.join(disclosed)}); say only that it is being "
+                "reviewed as part of standard checks and that the team will contact them if "
+                "they need anything"
             )
         return problems, unknown_citations(candidate.sources, retrieved_sources(results))
 

@@ -200,6 +200,23 @@ async def test_invented_number_and_citation_are_sent_back(mcp: Client, knowledge
     assert "24, 48" in turn.rejected[0]["problems"][0]
 
 
+async def test_promises_and_review_details_are_sent_back(mcp: Client, knowledge: Client) -> None:
+    promise = "It's being checked by our compliance team. I'll keep an eye on it and update you."
+    fixed = "Your withdrawal is being reviewed as part of our standard checks."
+    convo, model = await rag_conversation(
+        mcp,
+        knowledge,
+        [reply(promise, "resolved"), reply(fixed, "resolved")],
+    )
+    turn = await convo.send("Why is my withdrawal stuck?")
+    back = [m for m in model.seen[1] if isinstance(m, ToolMessage)][-1]
+    assert back.text.startswith("NOT SENT")
+    assert "can't check back" in back.text
+    assert "compliance" in back.text  # the model is told exactly what to drop
+    assert turn.reply.message == fixed
+    assert turn.rejected[0]["message"] == promise
+
+
 async def test_repeated_invented_number_goes_to_a_human(mcp: Client, knowledge: Client) -> None:
     wrong = call("reply_to_customer", message="It takes 24-48 hours.", outcome="resolved")
     again = call("reply_to_customer", message="It takes 24-48 hours.", outcome="resolved")
